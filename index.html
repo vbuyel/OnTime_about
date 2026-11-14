@@ -258,6 +258,37 @@ code { background: var(--tp); border: 1px solid var(--line); border-radius: 6px;
   .topbar, .bottombar { padding: 0 16px; }
   .slide { padding: 18px 16px; }
   .hint { display: none; }
+  .btn.pdf { padding: 7px 12px; }
+}
+
+/* PDF: the browser's "Save as PDF" — one 16:9 page per slide, every animation at its end state */
+.btn.pdf { padding: 6px 14px; flex: none; }
+@page { size: 13.333in 7.5in; margin: 0; }
+@media print {
+  html, body { height: auto; overflow: visible; background: var(--bg); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; transition: none !important; animation: none !important; }
+  .topbar, .bottombar, .progress, #orb { display: none !important; }
+  .slide {
+    position: relative; inset: auto; height: 100vh; overflow: hidden; padding: 32px 56px;
+    opacity: 1 !important; visibility: visible !important; transform: none !important;
+    break-after: page; page-break-after: always;
+  }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  .slot { background: radial-gradient(circle at 30% 30%, #f0947a, transparent 55%), radial-gradient(circle at 60% 60%, #3a9ba0, #1f6b71); }
+  /* PDF engines rasterize soft shadows into grey boxes: use hairlines instead */
+  .shot, .qr, .cmp-wrap, .orbit .hub, .mk i { box-shadow: none !important; }
+  .qr, .orbit .hub { border: 1px solid var(--line); }
+  .orbit .sat svg { filter: none; }
+  /* Always the desktop layout, whatever the print viewport */
+  .feat .inner { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); gap: 48px; }
+  .shot img { max-height: calc(100vh - 80px); }
+  .shot.empty::after { max-height: calc(100vh - 80px); }
+  .intro .inner { grid-template-columns: 1.15fr .85fr; justify-items: stretch; text-align: left; gap: 40px; }
+  .intro h1 { margin-bottom: 0; }
+  .intro .fix-word { left: 45%; transform: rotate(-4deg); }
+  .stage { height: 440px; min-height: 0; }
+  .cmp { min-width: 0; }
+  .cmp-wrap { overflow: visible; }
 }
 </style>
 </head>
@@ -270,6 +301,7 @@ code { background: var(--tp); border: 1px solid var(--line); border-radius: 6px;
   <span class="crumb" id="crumb"></span>
   <nav class="dots" id="dots" aria-label="Слайды"></nav>
   <span class="counter" id="counter"></span>
+  <button class="btn pdf" id="pdf" title="Скачать PDF" aria-label="Скачать PDF"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>PDF</button>
 </header>
 
 <main id="deck">
@@ -536,6 +568,11 @@ addEventListener('touchend', e => {
 
 addEventListener('hashchange', () => go(parseInt(location.hash.slice(1), 10) - 1 || 0));
 go(parseInt(location.hash.slice(1), 10) - 1 || 0);
+
+/* PDF: while printing every slide is "on" so the marker strokes, gains and screenshots show */
+addEventListener('beforeprint', () => slides.forEach(s => s.classList.add('on')));
+addEventListener('afterprint', () => slides.forEach((s, i) => s.classList.toggle('on', i === current)));
+document.getElementById('pdf').onclick = () => print();
 
 document.querySelectorAll('.shot img').forEach(img => {
   const empty = () => img.closest('.shot').classList.add('empty');
