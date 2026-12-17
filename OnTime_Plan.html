@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnTime — UseCase-схема: что сделано и что осталось</title>
+<style>
+:root{
+  color-scheme: light dark;
+  --bg:#f5f5f7; --surface:rgba(255,255,255,.72); --surface-solid:#fff; --line:rgba(60,60,67,.18);
+  --text:#1d1d1f; --text2:#6e6e73;
+  --green:#248a3d; --green-fill:rgba(52,199,89,.16); --green-line:#30b350;
+  --blue:#0071e3; --blue-fill:rgba(10,132,255,.13); --blue-line:#2f8bff;
+  --shadow:0 1px 2px rgba(0,0,0,.06),0 8px 30px rgba(0,0,0,.06);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000; --surface:rgba(44,44,46,.66); --surface-solid:#1c1c1e; --line:rgba(235,235,245,.2);
+    --text:#f5f5f7; --text2:#a1a1a6;
+    --green:#32d74b; --green-fill:rgba(48,209,88,.18); --green-line:#32d74b;
+    --blue:#64a8ff; --blue-fill:rgba(10,132,255,.2); --blue-line:#409cff;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 30px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:400 1rem/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{max-width:1280px;margin:0 auto;padding:4.5rem 1.5rem 1.5rem}
+.eyebrow{font-size:.8125rem;font-weight:600;letter-spacing:.02em;color:var(--blue);margin:0 0 .5rem}
+h1{font:700 clamp(2.25rem,5vw,3.5rem)/1.05 -apple-system,"SF Pro Display","Inter",system-ui,sans-serif;
+  letter-spacing:-.03em;margin:0 0 .75rem}
+.lede{font-size:1.1875rem;line-height:1.4;color:var(--text2);max-width:46rem;margin:0}
+.panel{background:var(--surface);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
+  border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.dash{max-width:1280px;margin:1.5rem auto 0;padding:0 1.5rem;display:grid;gap:1rem;grid-template-columns:minmax(0,1.1fr) minmax(0,1.6fr)}
+.score{padding:1.5rem}
+.score .big{font:700 3.5rem/1 -apple-system,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.score .big small{font-size:1.5rem;color:var(--text2);font-weight:500;letter-spacing:-.02em}
+.score p{margin:.5rem 0 1rem;color:var(--text2);font-size:.9375rem}
+.bar{height:10px;border-radius:99px;background:var(--blue-fill);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--green-line);border-radius:99px;transition:width .9s var(--ease)}
+.rel{padding:1.25rem 1.5rem;display:grid;gap:.7rem;align-content:center}
+.rel-row{display:grid;grid-template-columns:2.2rem 1fr 4.2rem;gap:.75rem;align-items:center;font-size:.875rem}
+.rel-row b{font-weight:600}
+.rel-row span{color:var(--text2);text-align:right;font-variant-numeric:tabular-nums}
+.rel-row .nm{font-size:.8125rem;color:var(--text2);margin-bottom:.3rem}
+.bar.sm{height:8px}
+.legend{max-width:1280px;margin:1rem auto 0;padding:0 1.5rem;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--text);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  font-size:.875rem;font-weight:500;line-height:1;font-family:inherit;padding:.6rem .95rem;border-radius:99px;cursor:pointer;
+  transition:transform .12s var(--ease),background .2s,color .2s,border-color .2s}
+.chip:active{transform:scale(.96)}
+.chip[aria-pressed="true"]{background:var(--text);color:var(--bg);border-color:var(--text)}
+.chip:focus-visible,.uc:focus-visible,.actor:focus-visible{outline:3px solid var(--blue-line);outline-offset:2px}
+.key{display:flex;gap:1.25rem;font-size:.875rem;margin-left:auto}
+.key span{display:inline-flex;align-items:center;gap:.5rem}
+.dot{width:14px;height:14px;border-radius:99px;display:inline-block}
+.dot.g{background:var(--green-fill);border:2px solid var(--green-line)}
+.dot.b{background:var(--blue-fill);border:2px solid var(--blue-line)}
+main{max-width:1280px;margin:1rem auto 0;padding:0 1.5rem 2rem}
+.stage{padding:.5rem;overflow-x:auto}
+svg{display:block;width:100%;min-width:1000px;height:auto;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif}
+.boundary{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 6}
+.btitle{font-size:15px;font-weight:600;fill:var(--text2);letter-spacing:.01em}
+.gcard{fill:var(--surface-solid);fill-opacity:.55;stroke:var(--line);stroke-width:1}
+.gtitle{font-size:11.5px;font-weight:600;fill:var(--text2);letter-spacing:.02em;text-transform:uppercase}
+.edge{stroke:var(--text2);stroke-width:1.25;fill:none;opacity:.4;stroke-linejoin:round;transition:opacity .2s,stroke .2s,stroke-width .2s}
+.edge.ext{stroke-dasharray:4 4;opacity:0}
+.showall .edge.ext{opacity:.22}
+.focus .edge:not(.hot){opacity:.08}
+.focus .edge.ext:not(.hot){opacity:0}
+.edge.hot{opacity:.95!important;stroke:var(--blue-line);stroke-width:2}
+.uc{cursor:pointer;transition:opacity .25s var(--ease)}
+.uc ellipse{transition:transform .25s var(--ease),stroke-width .2s,fill .3s,stroke .3s;transform-box:fill-box;transform-origin:center}
+.uc:hover ellipse{transform:scale(1.04);stroke-width:2.6}
+.uc:active ellipse{transform:scale(.97);transition-duration:.08s}
+.uc.done ellipse{fill:var(--green-fill);stroke:var(--green-line);stroke-width:1.8}
+.uc.todo ellipse{fill:var(--blue-fill);stroke:var(--blue-line);stroke-width:1.8}
+.uc text{font-size:12.5px;font-weight:500;fill:var(--text);pointer-events:none}
+.uc .rv{font-size:10px;font-weight:700;fill:var(--text2);letter-spacing:.03em}
+.uc .tick{stroke:var(--green-line)}
+.uc.dim{opacity:.16}
+.uc.fade{opacity:.25}
+.uc.mod ellipse{stroke-dasharray:5 3}
+.uc .tick{opacity:0;transition:opacity .25s}
+.uc.done .tick{opacity:1}
+.actor{cursor:pointer}
+.actor .head,.actor .body{stroke:var(--text);stroke-width:2;fill:none;transition:stroke .2s}
+.actor text{font-size:13.5px;font-weight:600;fill:var(--text);text-anchor:middle}
+.actor .sub{font-size:11.5px;font-weight:400;fill:var(--text2)}
+.actor:hover .head,.actor:hover .body{stroke:var(--blue-line)}
+.sys{cursor:pointer}
+.sys:focus-visible{outline:3px solid var(--blue-line);outline-offset:2px;border-radius:12px}
+.sys rect{fill:var(--surface-solid);stroke:var(--line);stroke-width:1.2}
+.sys text{font-size:12.5px;font-weight:600;fill:var(--text);text-anchor:middle}
+.sys .tag{font-size:9.5px;fill:var(--text2);font-weight:500}
+.tip{position:fixed;z-index:10;max-width:320px;padding:1rem 1.1rem;pointer-events:none;opacity:0;transform:translateY(6px) scale(.98);
+  transition:opacity .18s var(--ease),transform .25s var(--ease)}
+.tip.on{opacity:1;transform:none}
+.tip h3{font-size:1rem;font-weight:600;line-height:1.25;margin:0 0 .35rem;letter-spacing:-.01em}
+.tip .st{display:inline-block;font-size:.75rem;font-weight:700;padding:.2rem .55rem;border-radius:99px;margin-bottom:.5rem}
+.tip .st.g{background:var(--green-fill);color:var(--green)}
+.tip .st.b{background:var(--blue-fill);color:var(--blue)}
+.tip dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;font-size:.8125rem}
+.tip dt{color:var(--text2)} .tip dd{margin:0}
+.tip .hint{font-size:.75rem;opacity:.8}
+.msg{font-size:.8125rem;color:var(--text2);min-height:1.2em}
+.tip p{margin:.5rem 0 0;font-size:.8125rem;color:var(--text2);line-height:1.4}
+footer{max-width:1280px;margin:0 auto;padding:0 1.5rem 4rem;color:var(--text2);font-size:.8125rem;line-height:1.5}
+footer p{margin:.25rem 0}
+@media (max-width:900px){.dash{grid-template-columns:1fr}.key{margin-left:0}}
+@media (prefers-reduced-transparency:reduce){.panel,.chip,.tip{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface-solid)}}
+@media (prefers-contrast:more){.panel{border-color:var(--text)}.gcard{stroke:var(--text)}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header>
+  <p class="eyebrow">OnTime · ТЗ v1.3 · на 16 декабря 2026</p>
+  <h1>Что уже работает, а что ещё впереди.</h1>
+  <p class="lede">UseCase-схема системы по техническому заданию. <b style="color:var(--green)">Зелёное</b> уже есть в коде, <b style="color:var(--blue)">синее</b> ещё предстоит сделать. Наведите курсор на овал, чтобы увидеть раздел ТЗ, а клик меняет его статус.</p>
+</header>
+
+<section class="dash" aria-label="Сводка">
+  <div class="panel score">
+    <div class="big"><span id="nDone">0</span> <small>из <span id="nAll">0</span></small></div>
+    <p>вариантов использования уже реализованы</p>
+    <div class="bar" role="progressbar" aria-label="Готовность" aria-valuemin="0" aria-valuemax="100" id="pb"><i id="pbi"></i></div>
+  </div>
+  <div class="panel rel" id="rels" aria-label="Готовность по релизам"></div>
+</section>
+
+<section class="legend" aria-label="Фильтры и легенда">
+  <div class="chips" id="chips" role="group" aria-label="Фильтр по релизу"></div>
+  <div class="chips" role="group" aria-label="Действия">
+    <button class="chip" id="bAll" aria-pressed="false" title="Показать связи овалов с внешними системами">Связи с внешними системами</button>
+    <button class="chip" id="bReset" title="Вернуть статусы, определённые по коду">Сбросить</button>
+    <button class="chip" id="bCopy" title="Ссылка, по которой откроется ваша раскраска">Скопировать ссылку</button>
+  </div>
+  <span class="msg" id="msg" role="status" aria-live="polite"></span>
+  <div class="key"><span><i class="dot g"></i>Сделано</span><span><i class="dot b"></i>Не сделано</span></div>
+</section>
+
+<main>
+  <div class="panel stage"><svg id="svg" role="img" aria-label="UseCase-диаграмма OnTime"></svg></div>
+</main>
+
+<footer>
+  <p><b>Как определён статус.</b> Зелёный — функция уже реализована в коде полностью или частично (частичная готовность отмечена в подсказке). Синее — ещё предстоит сделать.</p>
+  <p><b>Перекраска.</b> Клик по овалу переключает статус. Изменённые овалы обведены пунктиром, выбор сохраняется в этом браузере. «Скопировать ссылку» передаёт вашу раскраску другому человеку, «Сбросить» возвращает статусы по коду.</p>
+  <p><b>Что проверено.</b> Статусы определены чтением кода ontime-backend и ontime-frontend на 16.12.2026, тесты и запуск не выполнялись. Актор «Мастер» не показан: по ТЗ (4.1.2.1) у мастера нет доступа к системе.</p>
+</footer>
+
+<div class="tip panel" id="tip" role="tooltip"></div>
+
+<script>
+/* uc: [подпись, релиз, готово, раздел ТЗ, заметка, внешние системы] */
+const G = [
+ {id:'acc', col:0, t:'Аккаунт и безопасность · 4.2.2', actor:'owner', uc:[
+  ['Зарегистрировать бизнес','v1',1,'4.2.2','Регистрация, проверка УНП в реестре, онбординг.'],
+  ['Войти и выйти','v1',1,'4.2.2','Маршрут /login, выход на текущем устройстве.'],
+  ['Сбросить пароль по ссылке','v1',1,'4.2.2','Маршрут /reset, одноразовая ссылка.'],
+  ['Сменить email или пароль','v1',1,'4.2.2','Подтверждение по ссылке, /confirm-change.',['mail']],
+  ['Выйти на всех устройствах','v1',1,'4.2.2.4','POST /auth/logout-all и блок «Сеансы» в /app/settings.']]},
+ {id:'rec', col:0, t:'Записи · 4.2.7', actor:'owner', uc:[
+  ['Подтвердить заявку','v1',1,'4.2.7','Вкладка «Ожидают подтверждения» (/app/requests).'],
+  ['Смотреть список записей','v1',1,'4.2.18.2','Экраны /app/records и /app/calendar, API записей.'],
+  ['Отменить запись владельцем','v1',1,'4.2.7','Отмена записи из кабинета (/app/records, /app/calendar).'],
+  ['Создать запись вручную','v1',1,'4.2.7','Создание записи вручную в кабинете (/app/records, /app/calendar).'],
+  ['Обработать заявку на звонок','v1',1,'4.2.18.2','Раздел «Заявки на звонок» (/app/callbacks).']]},
+ {id:'svc', col:0, t:'Услуги и мастера · 4.2.8', actor:'owner', uc:[
+  ['Вести услуги','v1',1,'4.2.8','CRUD и экран /app/services.'],
+  ['Вести мастеров и график','v1',1,'4.2.8','CRUD и экран /app/staff.',['gcal']],
+  ['Назначить услуги мастерам','v1',1,'4.2.8','PUT /staff/{id}/services.']]},
+ {id:'int', col:0, t:'Интеграции · 4.2.9–4.2.11', actor:'owner', uc:[
+  ['Подключить Google Calendar','v1',1,'4.2.9','OAuth, callback, синхронизация занятости.',['gcal']],
+  ['Подключить Telegram-бот','v1',1,'4.2.10','Общий и собственный бот.',['tg']],
+  ['Настроить почту (SMTP)','v1',1,'4.2.11','Раздел «Подключения».',['mail']],
+  ['Пройти онбординг','v1',1,'4.2.18.4','Шаги google, services, telegram, templates.']]},
+
+ {id:'wf', col:1, t:'Сценарии и уведомления · 4.2.12', actor:'owner', uc:[
+  ['Собрать сценарий в редакторе','v1',1,'4.2.12','Холст, узлы, поля.',['tg','mail']],
+  ['Опубликовать сценарий','v1',1,'4.2.12','POST publish / unpublish.'],
+  ['Запуски и повтор шагов','v1',1,'4.2.12','/app/executions, retry.'],
+  ['Применить шаблон сценария','v1',1,'4.2.12','Шаблоны на шаге онбординга.']]},
+ {id:'crm', col:1, t:'CRM · 4.2.14', actor:'owner', uc:[
+  ['Список клиентов','v1',1,'4.2.14.2','Экран /app/clients и API GET /clients с фильтрами.'],
+  ['Карточка клиента: теги, заметки','v1',1,'4.2.14.1','Экран /app/clients/:id, API /clients/{id} и /clients/{id}/tags.'],
+  ['Заблокировать клиента','v1',1,'4.2.14','POST /clients/{id}/block и /unblock, управление в карточке клиента.'],
+  ['Экспорт клиентов в CSV','v1',1,'4.2.14','Экспорт списка клиентов из /app/clients.']]},
+ {id:'ana', col:1, t:'Аналитика · 4.2.17', actor:'owner', uc:[
+  ['Смотреть аналитику','v1',1,'4.2.17','/app/analytics.']]},
+ {id:'biz', col:1, t:'Профиль, тариф, данные · 4.2.3–4.2.6', actor:'owner', uc:[
+  ['Пробный период и «Старт»','v1',1,'4.2.4','Частично: есть экран /app/billing с пробным периодом (пока на localStorage-моке без backend).'],
+  ['Квоты ИИ по тарифам','v1',1,'4.2.4.2','Частично: есть UsageService, учёт AiSession и дневной лимит голоса (QuotaExhausted), без привязки к тарифам.'],
+  ['Заполнить профиль каталога','v1',1,'4.2.3.3','Частично: описание, адрес и телефон редактируются в «Карточке бизнеса» (/app/settings, PATCH /org); выбора города/категорий и загрузки фото пока нет.'],
+  ['Запросить удаление данных','v1',1,'4.1.5.4','Частично: есть удаление аккаунта клиента (DELETE /client/account) и клиента в CRM (DELETE /clients/{id}); журнала согласий и запросов нет.'],
+  ['Опубликовать профиль','v3',1,'4.2.3.4','Частично: в БД и каталоге есть статусы публикации (draft/on_review/published/rejected/unpublished), но отправки на модерацию пока нет.'],
+  ['Ответить на отзыв','v3',1,'4.2.6.3','Экран /app/reviews и API GET /reviews, POST /reviews/{id}/reply.'],
+  ['Запросить счёт на тариф','v4',0,'4.2.4.3','Оплата в v4.']]},
+
+ {id:'op2', col:2, t:'Админка оператора · v2', actor:'op', uc:[
+  ['Войти с кодом TOTP','v2',0,'4.2.16.1','Нет /operator и флага is_operator.'],
+  ['Заблокировать бизнес','v2',0,'4.2.16.2',''],
+  ['Передать бизнес владельцу','v2',0,'4.2.16.2',''],
+  ['Управлять тарифами','v2',0,'4.2.16.2','Версии цен применяются к новым периодам.'],
+  ['Смотреть журнал действий','v2',0,'4.2.16.2','Таблицы operator_log нет.']]},
+ {id:'op3', col:2, t:'Модерация · v3 / Подписки · v4', actor:'op', uc:[
+  ['Модерировать профили','v3',0,'4.2.5.5',''],
+  ['Модерировать отзывы','v3',0,'4.2.6.3',''],
+  ['Отметить оплату тарифа','v4',0,'4.2.4.3','']]},
+ {id:'op5', col:2, t:'Агентство в админке · v5', actor:'op', uc:[
+  ['Вести заявки и заказы','v5',0,'4.2.15.7',''],
+  ['Управлять пакетами','v5',0,'4.2.15.7',''],
+  ['Отправить отчёт клиенту','v5',0,'4.2.15.5','',['mail']]]},
+
+ {id:'pub', col:3, t:'Публичная запись · 4.2.7', actor:'client', uc:[
+  ['Открыть лендинг','v1',1,'4.2.20','landing.html на «/».'],
+  ['Выбрать мастера и слот','v1',1,'4.2.7.2','GET /public/{slug}/slots.',['gcal']],
+  ['Записаться на /b/:slug','v1',1,'4.2.7.2','POST bookings.'],
+  ['Подтвердить контакт','v1',1,'4.2.7.3','Подтверждение записи по ссылке.',['mail']],
+  ['Отменить или перенести','v1',1,'4.2.7','Страница /c/:token.'],
+  ['Встать в лист ожидания','v1',1,'4.2.7.12','Таблица waitlist_entries, форма.'],
+  ['Отписаться от рассылок','v1',1,'4.2.18.1','Страница /u/:token.',['mail']]]},
+ {id:'ai', col:3, t:'ИИ-администратор · 4.2.13', actor:'client', uc:[
+  ['Написать ИИ-администратору','v1',1,'4.2.13','Текстовый чат.',['llm']],
+  ['Позвонить ИИ голосом','v1',1,'4.2.13.4','WebSocket, синтез речи.',['llm','azure']]]},
+ {id:'mkt', col:3, t:'Маркетплейс · 4.2.5–4.2.6', actor:'client', uc:[
+  ['Найти бизнес в каталоге','v3',1,'4.2.5.3','Экран /catalog и API /market/search, /categories, /cities.'],
+  ['Открыть карточку бизнеса','v3',1,'4.2.5.4','GET /public/{slug} и компоненты BusinessCard, PublicReviews на /b/:slug.'],
+  ['Создать аккаунт клиента','v3',1,'4.2.6.1','Экраны /client/signup, /client/login, /account и API /auth/client/*, /client/account.'],
+  ['Оставить отзыв','v3',1,'4.2.6.3','ReviewForm на /c/:token и API /public/bookings/{token}/review.'],
+  ['Привязать Telegram','v3',1,'4.2.2.5','TelegramLink на /b/:slug/done/:token и /c/:token, API /clients/{id}/telegram.',['tg']]]},
+ {id:'ag', col:3, t:'Клиент агентства · 4.2.15', actor:'agency', uc:[
+  ['Оставить заявку на /agency','v5',0,'4.2.15','Страницы и таблиц agency_* нет.'],
+  ['Оплатить пакет счётом','v5',0,'4.2.15.4',''],
+  ['Получить отчёт PDF на email','v5',0,'4.2.15.5','',['mail']]]},
+];
+const ACTORS = {
+ owner:{n:'Владелец бизнеса',s:'кабинет /app'},
+ client:{n:'Клиент',s:'гость или аккаунт'},
+ op:{n:'Оператор',s:'внутренняя админка'},
+ agency:{n:'Клиент агентства',s:'без доступа в систему'}};
+const EXT = {
+ gcal:{n:'Google Calendar'}, tg:{n:'Telegram'}, mail:{n:'Email / SMTP'},
+ azure:{n:'Azure Speech'}, llm:{n:'LLM'}};
+const RELS = ['v1','v2','v3','v4','v5'];
+const RELN = {v1:'Кабинет бизнеса',v2:'Админка оператора',v3:'Маркетплейс',v4:'Оплата тарифов',v5:'Агентство'};
+
+const NS='http://www.w3.org/2000/svg';
+const el=(n,a={},p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* геометрия */
+const COLW=300, GAP=22, PAD=22, OW=276, OH=38, PITCH=48, HEAD=34, GPAD=12;
+const AX_L=86, B0X=190, BY=170, TB=BY+46;
+const innerW=4*COLW+3*GAP+2*PAD, B1X=B0X+innerW, AX_R=B1X+100, W=AX_R+86;
+const ucs=[];
+const colY=[BY+60,BY+60,BY+60,BY+60];
+G.forEach(g=>{
+  g.x=B0X+PAD+g.col*(COLW+GAP); g.y=colY[g.col];
+  g.h=HEAD+g.uc.length*PITCH+GPAD-4;
+  colY[g.col]+=g.h+16;
+  g.uc.forEach((u,i)=>{
+    ucs.push({id:g.id+i,gid:g.id,label:u[0],rel:u[1],base:!!u[2],done:!!u[2],ref:u[3],note:u[4]||'',ext:u[5]||[],actor:g.actor,
+      cx:g.x+COLW/2,cy:g.y+HEAD+i*PITCH+OH/2+2});
+  });
+});
+const BH=Math.max(...colY)-BY+10, B1Y=BY+BH;
+const H=B1Y+150;
+const svg=document.getElementById('svg');
+svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+
+el('rect',{class:'boundary',x:B0X,y:BY,width:innerW,height:BH,rx:28},svg);
+el('text',{class:'btitle',x:B0X+PAD,y:BY+32},svg).textContent='Система OnTime';
+G.forEach(g=>{
+  el('rect',{class:'gcard',x:g.x,y:g.y,width:COLW,height:g.h,rx:16},svg);
+  el('text',{class:'gtitle',x:g.x+14,y:g.y+22},svg).textContent=g.t;
+});
+
+const mid=a=>{const l=ucs.filter(u=>u.actor===a);return (Math.min(...l.map(u=>u.cy))+Math.max(...l.map(u=>u.cy)))/2};
+const AP={
+ owner:{x:AX_L,y:mid('owner')},
+ client:{x:AX_R,y:mid('client')},
+ agency:{x:AX_R,y:mid('agency')},
+ op:{x:B0X+PAD+2*(COLW+GAP)+COLW/2,y:60}};
+const edgesG=el('g',{},svg);
+const ucG=el('g',{},svg);
+const actG=el('g',{},svg);
+const extG=el('g',{},svg);
+
+/* внешние системы */
+const extKeys=Object.keys(EXT);
+const exW=150, exGap=(innerW-extKeys.length*exW)/(extKeys.length+1);
+extKeys.forEach((k,i)=>{
+  const x=B0X+exGap+i*(exW+exGap), y=B1Y+70;
+  EXT[k].x=x+exW/2; EXT[k].y=y;
+  const g=el('g',{class:'sys',tabindex:0,'data-ext':k,role:'button','aria-label':EXT[k].n},extG);
+  el('rect',{x,y,width:exW,height:44,rx:12},g);
+  el('text',{x:x+exW/2,y:y+19},g).textContent=EXT[k].n;
+  el('text',{class:'tag',x:x+exW/2,y:y+34},g).textContent='внешняя система';
+});
+el('text',{class:'btitle',x:B0X,y:B1Y+54},svg).textContent='Внешние системы';
+
+/* акторы */
+Object.keys(ACTORS).forEach(k=>{
+  const a=ACTORS[k], {x,y}=AP[k];
+  const g=el('g',{class:'actor',tabindex:0,'data-actor':k,role:'button','aria-label':a.n},actG);
+  el('circle',{class:'head',cx:x,cy:y-26,r:11},g);
+  el('path',{class:'body',d:`M${x} ${y-15} V${y+14} M${x-20} ${y-5} H${x+20} M${x} ${y+14} L${x-15} ${y+38} M${x} ${y+14} L${x+15} ${y+38}`,'stroke-linecap':'round'},g);
+  el('text',{x:x,y:y+60},g).textContent=a.n;
+  el('text',{class:'sub',x:x,y:y+76},g).textContent=a.s;
+});
+
+/* связи: одна линия на группу вместо линии на каждый овал */
+const edges=[];
+const gy=g=>g.y+17;
+function path(d,key,cls='',uc){const p=el('path',{class:'edge '+cls,d},edgesG);const e={p,key,uc};edges.push(e);return e}
+function stub(g,x1,x2){path(`M${x1} ${gy(g)} H${x2}`,g.id)}
+Object.keys(ACTORS).forEach(actor=>{
+  const gs=G.filter(g=>g.actor===actor), A=AP[actor];
+  if(actor==='owner'){
+    const lx=B0X+11, c0=gs.filter(g=>g.col===0), c1=gs.filter(g=>g.col===1), gx=c1[0].x-11;
+    const m0=Math.max(A.y,...c0.map(gy)), m1=Math.max(...c1.map(gy));
+    path(`M${A.x+24} ${A.y} H${lx} M${lx} ${TB} V${m0} M${lx} ${TB} H${gx} V${m1}`,actor);
+    c0.forEach(g=>stub(g,lx,g.x)); c1.forEach(g=>stub(g,gx,g.x));
+  } else if(actor==='op'){
+    const gx=gs[0].x-11, m=Math.max(...gs.map(gy));
+    path(`M${A.x} ${A.y+84} V${TB} H${gx} V${m}`,actor);
+    gs.forEach(g=>stub(g,gx,g.x));
+  } else {
+    const rx=B1X-11, ys=gs.map(gy).concat(A.y);
+    path(`M${A.x-24} ${A.y} H${rx} M${rx} ${Math.min(...ys)} V${Math.max(...ys)}`,actor);
+    gs.forEach(g=>stub(g,rx,g.x+COLW));
+  }
+});
+ucs.forEach(u=>u.ext.forEach(k=>{
+  const e=EXT[k];
+  path(`M${e.x} ${e.y} C${e.x} ${B1Y+30},${u.cx} ${B1Y+30},${u.cx} ${u.cy+OH/2}`,k,'ext',u);
+}));
+
+/* овалы */
+ucs.forEach(u=>{
+  const g=el('g',{class:'uc',tabindex:0,role:'button'},ucG);
+  u.oval=el('ellipse',{cx:u.cx,cy:u.cy,rx:OW/2,ry:OH/2},g);
+  el('text',{x:u.cx-6,y:u.cy+4.5,'text-anchor':'middle'},g).textContent=u.label;
+  el('text',{class:'rv',x:u.cx+OW/2-26,y:u.cy+3.5,'text-anchor':'middle'},g).textContent=u.rel;
+  el('path',{class:'tick',d:`M${u.cx-OW/2+14} ${u.cy} l3.5 3.8 l7 -7.6`,fill:'none','stroke-width':2.2,'stroke-linecap':'round','stroke-linejoin':'round'},g);
+  u.g=g;
+  paint(u);
+  g.addEventListener('pointerenter',e=>{lastEvt=e;show(u,e);focusUC(u)});
+  g.addEventListener('pointermove',e=>{lastEvt=e;move(e)});
+  g.addEventListener('pointerleave',()=>{hide();clearFocus()});
+  g.addEventListener('focus',()=>{const b=g.getBoundingClientRect();lastEvt={clientX:b.right,clientY:b.top};show(u,lastEvt);focusUC(u)});
+  g.addEventListener('blur',()=>{hide();clearFocus()});
+  g.addEventListener('click',()=>toggle(u));
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(u)}});
+});
+
+/* фокус: подсветка связей */
+let lastEvt={clientX:0,clientY:0};
+function setHot(fn){svg.classList.add('focus');edges.forEach(e=>e.p.classList.toggle('hot',!!fn(e)))}
+function clearFocus(){svg.classList.remove('focus');edges.forEach(e=>e.p.classList.remove('hot'));ucs.forEach(u=>u.g.classList.remove('fade'))}
+function focusUC(u){setHot(e=>e.uc?e.uc===u:(e.key===u.actor||e.key===u.gid))}
+document.querySelectorAll('.actor').forEach(a=>{
+  const k=a.dataset.actor, gids=G.filter(g=>g.actor===k).map(g=>g.id);
+  const on=()=>setHot(e=>!e.uc&&(e.key===k||gids.includes(e.key)));
+  a.addEventListener('pointerenter',on);a.addEventListener('focus',on);
+  a.addEventListener('pointerleave',clearFocus);a.addEventListener('blur',clearFocus);
+});
+document.querySelectorAll('.sys').forEach(s=>{
+  const k=s.dataset.ext;
+  const on=()=>{setHot(e=>e.uc&&e.key===k);ucs.forEach(u=>u.g.classList.toggle('fade',!u.ext.includes(k)))};
+  s.addEventListener('pointerenter',on);s.addEventListener('focus',on);
+  s.addEventListener('pointerleave',clearFocus);s.addEventListener('blur',clearFocus);
+});
+
+/* подсказка */
+const tip=document.getElementById('tip');
+function show(u,e){
+  const acts=ACTORS[u.actor].n+(u.ext.length?'; '+u.ext.map(k=>EXT[k].n).join(', '):'');
+  const mod=u.done!==u.base;
+  tip.innerHTML=`<span class="st ${u.done?'g':'b'}">${u.done?'Сделано':'Не сделано'}${mod?' · вручную':''}</span>
+   <h3>${u.label}</h3>
+   <dl><dt>Релиз</dt><dd>${u.rel} · ${RELN[u.rel]}</dd><dt>Раздел ТЗ</dt><dd>${u.ref}</dd><dt>Акторы</dt><dd>${acts}</dd>${mod?`<dt>По коду</dt><dd>${u.base?'сделано':'не сделано'}</dd>`:''}</dl>
+   ${u.note?`<p>${u.note}</p>`:''}<p class="hint">Клик — сменить статус</p>`;
+  tip.classList.add('on');move(e);
+}
+function move(e){
+  const w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=e.clientX+16,y=e.clientY+16;
+  if(x+w>innerWidth-8)x=e.clientX-w-16;
+  if(y+h>innerHeight-8)y=innerHeight-h-8;
+  tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px';
+}
+function hide(){tip.classList.remove('on')}
+
+/* статусы: перекраска, сохранение, ссылка */
+const KEY='ontime-usecase-status-v2';
+function paint(u){
+  u.g.classList.toggle('done',u.done);u.g.classList.toggle('todo',!u.done);
+  u.g.classList.toggle('mod',u.done!==u.base);
+  u.g.setAttribute('aria-pressed',u.done);
+  u.g.setAttribute('aria-label',`${u.label}, ${u.rel}, ${u.done?'сделано':'не сделано'}. Нажмите, чтобы сменить статус`);
+}
+function overrides(){const o={};ucs.forEach(u=>{if(u.done!==u.base)o[u.id]=u.done?1:0});return o}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(overrides()))}catch(e){}}
+function apply(o){ucs.forEach(u=>{u.done=u.id in o?!!o[u.id]:u.base;paint(u)})}
+function toggle(u){
+  u.done=!u.done;paint(u);save();stats();
+  if(!reduce)u.oval.animate([{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
+  if(tip.classList.contains('on'))show(u,lastEvt);
+}
+(function load(){
+  let o={};
+  try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  const m=location.hash.match(/^#s=(.*)$/);
+  if(m){o={};m[1].split(',').forEach(p=>{const[i,v]=p.split(':');if(i)o[i]=+v})}
+  apply(o);
+})();
+
+/* сводка */
+const rels=document.getElementById('rels');
+RELS.forEach(r=>{
+  const row=document.createElement('div');row.className='rel-row';
+  row.innerHTML=`<b>${r}</b><div><div class="nm">${RELN[r]}</div><div class="bar sm"><i id="rb-${r}"></i></div></div><span id="rn-${r}"></span>`;
+  rels.appendChild(row);
+});
+function stats(){
+  const all=ucs.length, done=ucs.filter(u=>u.done).length;
+  document.getElementById('nDone').textContent=done;
+  document.getElementById('nAll').textContent=all;
+  document.getElementById('pb').setAttribute('aria-valuenow',Math.round(done/all*100));
+  document.getElementById('pbi').style.width=(done/all*100)+'%';
+  RELS.forEach(r=>{
+    const a=ucs.filter(u=>u.rel===r), d=a.filter(u=>u.done).length;
+    document.getElementById('rb-'+r).style.width=(a.length?d/a.length*100:0)+'%';
+    document.getElementById('rn-'+r).textContent=`${d} из ${a.length}`;
+  });
+}
+requestAnimationFrame(()=>requestAnimationFrame(stats));
+
+/* панель управления */
+const chips=document.getElementById('chips');
+['all',...RELS].forEach(r=>{
+  const b=document.createElement('button');b.className='chip';b.textContent=r==='all'?'Все релизы':r;
+  b.setAttribute('aria-pressed',r==='all');b.dataset.r=r;
+  b.addEventListener('click',()=>{
+    chips.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.r===r));
+    ucs.forEach(u=>u.g.classList.toggle('dim',r!=='all'&&u.rel!==r));
+  });
+  chips.appendChild(b);
+});
+const msg=document.getElementById('msg');let mt;
+function say(t){msg.textContent=t;clearTimeout(mt);mt=setTimeout(()=>msg.textContent='',2600)}
+const bAll=document.getElementById('bAll');
+bAll.addEventListener('click',()=>{const on=bAll.getAttribute('aria-pressed')!=='true';bAll.setAttribute('aria-pressed',on);svg.classList.toggle('showall',on)});
+document.getElementById('bReset').addEventListener('click',()=>{
+  const n=Object.keys(overrides()).length;apply({});save();stats();history.replaceState(null,'',location.pathname+location.search);
+  say(n?`Сброшено изменений: ${n}`:'Изменений нет');
+});
+document.getElementById('bCopy').addEventListener('click',()=>{
+  const o=overrides(), h=Object.keys(o).length?'#s='+Object.entries(o).map(([k,v])=>k+':'+v).join(','):'';
+  const url=location.href.split('#')[0]+h;
+  const done=()=>say(h?'Ссылка с вашей раскраской скопирована':'Скопирована ссылка (изменений нет)');
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>prompt('Скопируйте ссылку:',url));
+  else prompt('Скопируйте ссылку:',url);
+});
+</script>
+</body>
+</html>

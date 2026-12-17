@@ -3,36 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OnTime — детали платформы</title>
-<meta name="description" content="OnTime: онлайн-запись для бизнеса в Беларуси. Google Calendar, Telegram, Email, сценарии и AI-администратор — в деталях.">
+<title>OnTime — Защита проекта</title>
+<meta name="description" content="Защита проекта OnTime: рабочий прототип на GCP (on-time.by), покрытие ТЗ >75%, TRR по билдам, команда, время по Git, узкие места и перспективы.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #fdfcfc;
-  --tp: #f5f3f1;
-  --line: #ebe8e4;
-  --ink: #000;
-  --mut: #777169;
+  --surface: #f5f3f1;
+  --card: #ffffff;
+  --line: #e7e3de;
+  --line-strong: #d5cfc8;
+  --ink: #0f1215;
+  --mut: #655f58;
   --teal: #3a9ba0;
   --teal-d: #1f6b71;
-  --teal-l: #dcefef;
+  --teal-l: #e3f3f4;
   --coral: #e0856a;
   --coral-d: #a4482c;
-  --coral-l: #f7e3dc;
-  --card: #fff;
-  --sh: 0 0 1px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.04);
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --coral-l: #faeae4;
+  --ok: #248a3d;
+  --ok-l: #e7f6ec;
+  --sh: 0 1px 2px rgba(15,18,21,.05), 0 12px 32px rgba(15,18,21,.05);
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --ease: cubic-bezier(.2,.7,.2,1);
+  --r: 14px;
 }
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; }
 body {
   background: var(--bg);
   color: var(--ink);
-  font: 400 16px/1.5 Inter, system-ui, -apple-system, sans-serif;
-  letter-spacing: .01em;
+  font: 400 15px/1.5 var(--sans);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
@@ -41,607 +46,867 @@ button { font: inherit; color: inherit; }
 
 /* Chrome */
 .topbar {
-  position: fixed; inset: 0 0 auto 0; height: 60px; z-index: 50;
-  display: flex; align-items: center; gap: 20px; padding: 0 28px;
-  background: rgba(253,252,252,.86); backdrop-filter: blur(12px);
+  position: fixed; inset: 0 0 auto 0; height: 58px; z-index: 50;
+  display: flex; align-items: center; gap: 18px; padding: 0 32px;
+  background: rgba(253,252,252,.9); backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
-.logo { font-weight: 700; font-size: 22px; letter-spacing: -.02em; color: var(--teal); text-decoration: none; }
+.logo {
+  font-weight: 700; font-size: 20px; letter-spacing: -.025em;
+  color: var(--teal-d); text-decoration: none; white-space: nowrap;
+}
 .logo b { color: var(--ink); }
-.crumb { font-size: 13px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.dots { margin-left: auto; display: flex; gap: 5px; }
-.dot { width: 18px; height: 5px; border: 0; border-radius: 9px; background: var(--line); cursor: pointer; transition: all .3s var(--ease); }
-.dot:hover { background: #d0cbc4; }
-.dot.on { width: 36px; background: var(--teal); }
-.counter { font: 500 12px var(--mono); color: var(--mut); min-width: 56px; text-align: right; }
+.crumb {
+  font-size: 13px; color: var(--mut); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.dots { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.dot {
+  width: 18px; height: 5px; border: 0; border-radius: 999px;
+  background: var(--line-strong); cursor: pointer;
+  transition: width .28s var(--ease), background .2s;
+}
+.dot:hover { background: var(--mut); }
+.dot.on { width: 34px; background: var(--teal); }
+.counter {
+  font: 500 12px var(--mono); color: var(--mut);
+  min-width: 48px; text-align: right; font-variant-numeric: tabular-nums;
+}
 
 .bottombar {
-  position: fixed; inset: auto 0 0 0; height: 56px; z-index: 50;
-  display: flex; align-items: center; justify-content: space-between; padding: 0 28px;
-  font-size: 12px; color: var(--mut); background: var(--bg);
+  position: fixed; inset: auto 0 0 0; height: 54px; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; font-size: 12px; color: var(--mut);
+  background: var(--bg); border-top: 1px solid var(--line);
 }
-.progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--teal); transition: width .5s var(--ease); z-index: 51; }
-.nav-btns { display: flex; gap: 8px; }
+.progress {
+  position: fixed; left: 0; bottom: 0; height: 3px;
+  background: var(--teal); transition: width .45s var(--ease); z-index: 51;
+}
+.nav-btns { display: flex; gap: 8px; align-items: center; }
 .btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  border: 1px solid var(--line); background: var(--bg);
-  font: 500 13px Inter, sans-serif; padding: 8px 16px; border-radius: 999px;
-  cursor: pointer; text-decoration: none; transition: background .2s, border-color .2s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--ink);
+  font: 500 13px/1 var(--sans); padding: 9px 16px; border-radius: 999px;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: transform .16s var(--ease), background .18s, border-color .18s;
 }
-.btn:hover { background: var(--tp); border-color: #d5d0c9; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); background: var(--surface); border-color: var(--ink); }
+.btn:active:not(:disabled) { transform: translateY(0); }
 .btn:disabled { opacity: .35; cursor: default; }
-.btn.k { background: var(--ink); color: #fff; border-color: var(--ink); }
-.btn.k:hover { background: #222; }
-.btn:focus-visible, .dot:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
-
-/* Orb: one WebGL sphere that flies to the .slot of the open slide */
-#orb { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
-.slot { width: var(--s, 48px); height: var(--s, 48px); max-width: 100%; flex: none; border-radius: 50%; }
-.no-gl .slot { background: radial-gradient(circle at 30% 30%, #f0947a, transparent 55%), radial-gradient(circle at 60% 60%, #3a9ba0, #1f6b71); }
-.kick { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; }
-.kick .slot { --s: 56px; }
-.kick .eyebrow { margin: 0; }
+.btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn.primary:hover { background: #23282e; border-color: #23282e; }
+.btn.teal { background: var(--teal-d); color: #fff; border-color: var(--teal-d); }
+.btn.teal:hover { background: #18575c; border-color: #18575c; }
+.btn:focus-visible, .dot:focus-visible, .zoomable:focus-visible {
+  outline: 2px solid var(--teal); outline-offset: 2px;
+}
 
 /* Slides */
 .slide {
-  position: fixed; inset: 60px 0 56px 0; padding: 24px 56px;
+  position: fixed; inset: 58px 0 54px 0; padding: 28px 40px;
   display: flex; overflow-y: auto; overflow-x: hidden;
-  opacity: 0; visibility: hidden; transform: translateY(24px);
-  transition: opacity .55s var(--ease), transform .55s var(--ease), visibility 0s .55s;
+  opacity: 0; visibility: hidden; transform: translateY(14px);
+  transition: opacity .38s var(--ease), transform .38s var(--ease), visibility 0s .38s;
 }
-.slide.on { opacity: 1; visibility: visible; transform: none; transition: opacity .55s var(--ease), transform .55s var(--ease); }
-.slide.past { transform: translateY(-24px); }
-.inner { width: 100%; max-width: 1220px; margin: auto; min-width: 0; }
-.inner > *, .split > *, .rise > * { min-width: 0; }
-.rise > * { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
-.slide.on .rise > * { opacity: 1; transform: none; }
-.slide.on .rise > *:nth-child(2) { transition-delay: .07s; }
-.slide.on .rise > *:nth-child(3) { transition-delay: .14s; }
-.slide.on .rise > *:nth-child(4) { transition-delay: .21s; }
-.slide.on .rise > *:nth-child(5) { transition-delay: .28s; }
-.slide.on .rise > *:nth-child(6) { transition-delay: .35s; }
+.slide.on {
+  opacity: 1; visibility: visible; transform: none;
+  transition: opacity .38s var(--ease), transform .38s var(--ease);
+}
+.slide.past { transform: translateY(-14px); }
+.inner {
+  width: 100%; max-width: 1200px; margin: auto; min-width: 0;
+}
 
-/* Type */
-h1, h2 { font-weight: 300; letter-spacing: -.025em; line-height: 1.07; }
-h1 { font-size: clamp(40px, 5.6vw, 76px); }
-h2 { font-size: clamp(28px, 3.3vw, 44px); margin-bottom: 14px; }
-h3 { font-size: 17px; font-weight: 500; letter-spacing: -.005em; margin-bottom: 6px; }
-p { color: var(--mut); }
-.lead { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; max-width: 600px; }
+/* Typography */
 .eyebrow {
-  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px;
-  font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--teal-d);
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: 10px;
+  font: 600 11.5px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--teal-d);
 }
-.eyebrow .n { font-family: var(--mono); letter-spacing: 0; color: var(--mut); }
 .eyebrow.coral { color: var(--coral-d); }
-code, .mono { font-family: var(--mono); font-size: .88em; }
-code { background: var(--tp); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; color: var(--teal-d); white-space: nowrap; }
-.src { font-size: 12px; color: var(--mut); margin-top: 18px; }
-.lbl { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); font-weight: 600; margin-bottom: 6px; }
-
-/* Screenshot frame */
-.mock-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; border-bottom: 1px solid var(--line); background: var(--tp); }
-.mock-bar i { width: 9px; height: 9px; border-radius: 50%; background: #dcd7d1; }
-.mock-bar span { margin-left: 10px; font: 400 11.5px var(--mono); color: var(--mut); }
-
-/* Feature slides: the pain crossed out with the marker, the gain in 3–6 words, a real screenshot */
-.feat .inner { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); gap: clamp(28px, 4vw, 64px); align-items: center; max-width: 1360px; }
-.pain { position: relative; display: inline-block; font-size: clamp(18px, 1.7vw, 24px); color: var(--mut); margin: 4px 0 16px; }
-.pain .strike { position: absolute; left: -3%; top: 22%; width: 106%; height: 66%; overflow: visible; pointer-events: none; }
-.pain .strike path { fill: none; stroke: #e2342b; stroke-width: 3.5; stroke-linecap: round; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.feat.on .pain .strike path { opacity: .9; stroke-dashoffset: 0; transition: stroke-dashoffset .5s cubic-bezier(.6,.1,.3,1) .45s, opacity 0s .45s; }
-.gain { font-size: clamp(32px, 3.9vw, 58px); margin: 0; letter-spacing: -.03em; line-height: 1.05; }
-.gain em { font-style: normal; color: var(--teal); }
-.feat .gain { opacity: 0; transform: translateY(14px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
-.feat.on .gain { opacity: 1; transform: none; transition-delay: .9s; }
-.shot {
-  margin: 0; border-radius: 18px; overflow: hidden; background: var(--card); border: 1px solid var(--line);
-  box-shadow: 0 0 1px rgba(0,0,0,.3), 0 30px 70px rgba(0,0,0,.1);
-  opacity: 0; transform: translateY(24px) scale(.98); transition: opacity .7s var(--ease) .1s, transform .7s var(--ease) .1s;
+h1 {
+  font-size: clamp(32px, 4vw, 52px); font-weight: 600;
+  letter-spacing: -.03em; line-height: 1.08; margin-bottom: 14px;
 }
-.feat.on .shot { opacity: 1; transform: none; }
-.shot img { display: block; width: 100%; max-height: calc(100vh - 220px); object-fit: cover; object-position: top center; }
-/* No screenshot yet: a slot that names the file to drop in */
-.shot.empty img { display: none; }
-.shot.empty::after {
-  content: 'Скриншот · ' attr(data-file); display: grid; place-items: center; aspect-ratio: 16 / 10; max-height: calc(100vh - 220px);
-  font: 500 13px var(--mono); color: var(--mut); background: repeating-linear-gradient(135deg, var(--tp) 0 12px, var(--bg) 12px 24px);
+h2 {
+  font-size: clamp(26px, 3vw, 38px); font-weight: 600;
+  letter-spacing: -.025em; line-height: 1.12; margin-bottom: 12px;
+}
+h3 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 6px; }
+.lead { font-size: 16px; line-height: 1.52; color: var(--mut); max-width: 660px; }
+.mono { font-family: var(--mono); }
+.head-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 20px; margin-bottom: 22px; flex-wrap: wrap;
+}
+.head-row h2 { margin-bottom: 0; }
+
+/* Surfaces & Cards */
+.card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 20px 22px;
+  transition: transform .18s var(--ease), border-color .18s;
+}
+.card.tint { background: var(--surface); }
+.card.teal-top { border-top: 3px solid var(--teal); }
+.card.coral-top { border-top: 3px solid var(--coral); }
+.card-hover:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+
+/* Slide 1: Hero Prototype */
+.hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+  gap: 36px; align-items: center;
+}
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  margin: 22px 0 24px;
+}
+.kpi {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 13px 14px;
+}
+.kpi b {
+  display: block; font: 600 22px/1.1 var(--mono); letter-spacing: -.02em;
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.kpi span { display: block; font-size: 12px; color: var(--mut); margin-top: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+.browser-frame {
+  background: var(--card); border: 1px solid var(--line-strong);
+  border-radius: 16px; overflow: hidden; box-shadow: var(--sh);
+}
+.browser-bar {
+  display: flex; align-items: center; gap: 7px; padding: 10px 14px;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.browser-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); display: block; }
+.browser-bar span {
+  margin-left: 8px; font: 500 12px var(--mono); color: var(--mut);
+}
+.browser-bar .live {
+  margin-left: auto; font: 600 11px var(--mono); color: var(--ok);
+  background: var(--ok-l); padding: 3px 9px; border-radius: 999px;
+}
+.shot-wrap { overflow: hidden; background: #fff; cursor: zoom-in; }
+.shot-wrap img {
+  display: block; width: 100%; height: auto;
+  transition: transform .3s var(--ease);
+}
+.shot-wrap:hover img { transform: scale(1.02); }
+
+/* Slide 2: Scope >75% */
+.scope-grid {
+  display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  gap: 20px; align-items: stretch;
+}
+.big-pct {
+  display: flex; align-items: baseline; gap: 12px; margin-bottom: 8px;
+}
+.big-pct strong {
+  font: 700 48px/1 var(--mono); letter-spacing: -.04em; color: var(--teal-d);
+}
+.big-pct span { font-size: 15px; color: var(--mut); font-weight: 500; }
+.bar {
+  height: 9px; border-radius: 999px; background: var(--surface);
+  border: 1px solid var(--line); overflow: hidden;
+}
+.bar > i {
+  display: block; height: 100%; border-radius: 999px; background: var(--teal);
+}
+.rel-list { display: grid; gap: 11px; margin-top: 18px; }
+.rel-item {
+  display: grid; grid-template-columns: 34px 1fr 62px;
+  gap: 10px; align-items: center; font-size: 13px;
+}
+.rel-item .tag {
+  font: 600 11.5px var(--mono); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; text-align: center; padding: 3px 0;
+}
+.rel-item .nm { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--mut); margin-bottom: 4px; }
+.rel-item .nm b { color: var(--ink); font-weight: 500; }
+.rel-item .cnt { font: 500 12.5px var(--mono); text-align: right; color: var(--mut); }
+.bar.sm { height: 7px; }
+.bar.sm > i.zero { background: var(--line-strong); }
+
+.scope-right { display: grid; gap: 14px; }
+.clean-list { list-style: none; display: grid; gap: 7px; margin-top: 8px; font-size: 13.5px; color: var(--mut); }
+.clean-list li { padding-left: 16px; position: relative; }
+.clean-list li::before {
+  content: ""; position: absolute; left: 0; top: 8px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--teal);
+}
+.clean-list.coral li::before { background: var(--coral); }
+.clean-list b { color: var(--ink); font-weight: 500; }
+
+/* Slide 3: TRR Table */
+.trr-wrap {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); overflow: hidden;
+}
+table.trr { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.trr th {
+  text-align: left; padding: 12px 16px; font: 600 11.5px var(--mono);
+  text-transform: uppercase; letter-spacing: .06em; color: var(--mut);
+  background: var(--surface); border-bottom: 1px solid var(--line);
+}
+table.trr td {
+  padding: 13px 16px; border-bottom: 1px solid var(--line);
+  vertical-align: top; color: var(--mut);
+}
+table.trr tr:last-child td { border-bottom: 0; }
+table.trr td b { color: var(--ink); font-weight: 600; }
+.pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  font: 600 11.5px/1 var(--mono); padding: 5px 10px; border-radius: 999px;
+  white-space: nowrap;
+}
+.pill.ok { background: var(--ok-l); color: var(--ok); }
+.pill.teal { background: var(--teal-l); color: var(--teal-d); }
+.pill.mut { background: var(--surface); color: var(--mut); border: 1px solid var(--line); }
+.trr-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; margin-top: 16px; flex-wrap: wrap;
+}
+.trr-foot p { font-size: 13px; color: var(--mut); }
+
+/* Slide 4: Team & Resources */
+.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.stat-line {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+}
+.stat-line:last-child { border-bottom: 0; }
+.stat-line span { color: var(--mut); }
+.stat-line b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+/* Slide 5: Time by Git */
+.kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.chart-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 20px 22px 16px;
+}
+.chart-bars {
+  display: grid; grid-template-columns: repeat(15, minmax(0, 1fr));
+  gap: 8px; align-items: end; height: 220px; padding-top: 24px;
+}
+.wcol {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: flex-end; height: 100%; gap: 6px;
+}
+.wcol .val {
+  font: 600 11px var(--mono); color: var(--mut);
+  font-variant-numeric: tabular-nums;
+}
+.wcol .val.peak { color: var(--coral-d); }
+.wcol .bar-v {
+  width: 100%; max-width: 40px; border-radius: 6px 6px 2px 2px;
+  background: var(--teal); min-height: 3px;
+  transition: opacity .2s;
+}
+.wcol .bar-v.peak { background: var(--coral); }
+.wcol .bar-v.zero { background: var(--line); min-height: 2px; }
+.wcol .lbl {
+  font: 500 10.5px var(--mono); color: var(--mut);
+  white-space: nowrap;
+}
+.method-note {
+  margin-top: 14px; font-size: 12.5px; color: var(--mut);
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 
-/* Process diagrams: shown whole, never cropped; no marker to wait for */
-.shot.diagram img { object-fit: contain; }
-.feat.on.plain .gain { transition-delay: .1s; }
-.plain .lead { margin-top: 16px; }
-
-/* Competitor table */
-.cmp-wrap { margin-top: 20px; overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: var(--sh); }
-.cmp { width: 100%; border-collapse: collapse; font-size: 13px; }
-.cmp th, .cmp td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: center; }
-.cmp tbody tr:last-child > * { border-bottom: 0; }
-.cmp thead th { vertical-align: bottom; font-size: 11px; font-weight: 600; line-height: 1.25; color: var(--mut); padding: 12px 6px 10px; }
-.cmp thead th span { display: block; max-width: 92px; margin: 0 auto; }
-.cmp tbody th { text-align: left; font-weight: 500; white-space: nowrap; padding-left: 16px; position: sticky; left: 0; background: var(--card); }
-.cmp td.y { color: var(--teal); font-weight: 700; }
-.cmp td.x { color: #cfc9c2; }
-.cmp tr.us > * { background: var(--teal-l); }
-.cmp tr.us th { color: var(--teal); font-weight: 700; }
-.cmp tr.us th b { color: var(--ink); }
-.cmp tr.us td.y { color: var(--teal-d); }
-@media (max-height: 820px) {
-  .cmp-slide .kick { display: none; }
-  .cmp-slide .gain { font-size: clamp(28px, 3vw, 40px); }
-  .cmp-wrap { margin-top: 12px; }
-  .cmp { font-size: 12px; }
-  .cmp th, .cmp td { padding: 3px 8px; }
-  .cmp thead th { padding: 8px 6px 6px; font-size: 10.5px; }
+/* Slide 6: Git History Screenshots */
+.git-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.git-card {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); overflow: hidden; cursor: zoom-in;
+  transition: transform .18s var(--ease), border-color .18s, box-shadow .18s;
 }
-
-/* Final */
-.final { text-align: center; display: grid; justify-items: center; gap: 18px; }
-.qr { width: 220px; padding: 18px; background: #fff; border-radius: 22px; box-shadow: var(--sh); display: block; transition: transform .2s; }
-.qr:hover { transform: scale(1.03); }
-.qr svg { display: block; width: 100%; height: auto; }
-.url { font: 500 clamp(24px, 3vw, 36px) Inter; letter-spacing: -.02em; color: var(--teal-d); text-decoration: none; border-bottom: 2px solid var(--teal-l); }
-.url:hover { border-color: var(--teal); }
-
-/* Intro: "Маркетплейс товаров" → "товаров" crossed out, "услуг" written below */
-.intro .inner { display: grid; grid-template-columns: 1.15fr .85fr; gap: 40px; align-items: center; }
-.intro h1 { font-size: clamp(34px, 6.2vw, 100px); line-height: 1.02; }
-.intro .word { position: relative; display: inline-block; }
-.intro .strike { position: absolute; left: -4%; top: 18%; width: 108%; height: 70%; overflow: visible; pointer-events: none; }
-.intro .strike path { fill: none; stroke: #e2342b; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
-.intro .fix-word {
-  position: absolute; left: 45%; top: 84%; white-space: nowrap;
-  font: 700 clamp(84px, 12vw, 196px)/1 Caveat, cursive; letter-spacing: 0;
-  color: var(--teal-d); transform: rotate(-4deg); transform-origin: left center;
-  clip-path: inset(-40% 100% -50% -20%); visibility: hidden;
+.git-card:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: var(--sh); }
+.git-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 11px 14px; background: var(--surface); border-bottom: 1px solid var(--line);
+  font-size: 13px; font-weight: 600;
 }
-.stage { display: grid; place-items: center; height: clamp(300px, 34vw, 480px); }
-.stage > * { grid-area: 1 / 1; }
-.mk-row { display: flex; justify-content: center; gap: clamp(14px, 2.4vw, 28px); flex-wrap: wrap; }
-.mk { display: grid; justify-items: center; gap: 10px; font-size: 13px; color: var(--mut); }
-.mk i {
-  width: clamp(72px, 8vw, 104px); aspect-ratio: 1; border-radius: 26%; display: grid; place-items: center;
-  font: 700 clamp(20px, 2.2vw, 28px)/1 Inter, sans-serif; font-style: normal; color: #fff; letter-spacing: -.03em;
-  box-shadow: 0 14px 30px rgba(0,0,0,.12);
+.git-head span { font: 500 11.5px var(--mono); color: var(--teal-d); }
+.git-img { overflow: hidden; background: #111418; aspect-ratio: 16 / 10; }
+.git-img img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left;
+  transition: transform .28s var(--ease);
 }
-.mk.wb i { background: linear-gradient(135deg, #cb11ab, #481173); }
-.mk.oz i { background: #005bff; font-size: clamp(16px, 1.8vw, 22px); }
-.mk.kf i { background: #0aba72; font-size: clamp(16px, 1.8vw, 22px); }
-.intro:not(.fix) .mk { opacity: 0; transform: translateY(16px) scale(.92); transition: opacity .5s var(--ease), transform .5s var(--ease); }
-.intro:not(.fix).on .mk { opacity: 1; transform: none; }
-.intro:not(.fix).on .mk:nth-child(2) { transition-delay: .1s; }
-.intro:not(.fix).on .mk:nth-child(3) { transition-delay: .2s; }
+.git-card:hover .git-img img { transform: scale(1.03); }
 
-/* OnTime with Google Calendar, Telegram and Email slowly orbiting it */
-.orbit { --r: clamp(118px, 13.5vw, 196px); --sat: clamp(52px, 5vw, 68px); position: relative; width: calc(var(--r) * 2 + var(--sat)); aspect-ratio: 1; display: grid; place-items: center; opacity: 0; transform: scale(.85); }
-.orbit::before { content: ''; position: absolute; inset: calc(var(--sat) / 2); border: 1.5px dashed #d5d0c9; border-radius: 50%; }
-.orbit .hub { position: relative; font: 700 clamp(30px, 3.4vw, 50px)/1 Inter, sans-serif; letter-spacing: -.03em; color: var(--teal); background: var(--card); padding: .55em .75em; border-radius: 999px; box-shadow: var(--sh); }
-.orbit .hub b { color: var(--ink); }
-.orbit .ring { position: absolute; inset: 0; animation: spin 40s linear infinite; }
-.orbit .sat { position: absolute; left: 50%; top: 50%; width: var(--sat); height: var(--sat); margin: calc(var(--sat) / -2); transform: rotate(var(--a)) translate(var(--r)) rotate(calc(-1 * var(--a))); }
-.orbit .sat svg { display: block; width: 100%; height: 100%; animation: spin 40s linear infinite reverse; filter: drop-shadow(0 8px 14px rgba(0,0,0,.14)); }
-@keyframes spin { to { transform: rotate(360deg); } }
-
-/* Second slide: same frame, then the marker plays */
-.intro.fix .mk { transition: opacity .45s var(--ease), transform .45s var(--ease), filter .45s; }
-.intro.fix.on .mk { opacity: 0; transform: translateY(18px) scale(.9); filter: grayscale(1); }
-.intro.fix.on .strike path { opacity: .92; stroke-dashoffset: 0; transition: stroke-dashoffset .55s cubic-bezier(.6,.1,.3,1) .45s, opacity 0s .45s; }
-.intro.fix.on .fix-word { visibility: visible; clip-path: inset(-40% -20% -50% -20%); transition: clip-path .7s cubic-bezier(.5,.1,.3,1) 1s, visibility 0s 1s; }
-.intro.fix.on .orbit { opacity: 1; transform: none; transition: opacity .8s var(--ease) 1.8s, transform .8s var(--ease) 1.8s; }
-/* 1 ↔ 2 swap instantly: the frames are identical, the motion is the marker */
-.morph .slide.intro { transition: none !important; transform: none !important; }
-
-@media (max-width: 980px) {
-  .intro .inner { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 24px; }
-  .intro h1 { margin-bottom: 104px; }
-  .intro .fix-word { left: 50%; transform: translateX(-50%) rotate(-4deg); }
-  .stage { height: auto; min-height: 140px; }
+/* Slide 7: Bottlenecks */
+.cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.bn-item {
+  padding: 14px 16px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; margin-top: 12px;
 }
+.bn-item b { display: block; font-size: 14.5px; color: var(--ink); margin-bottom: 4px; }
+.bn-item p { font-size: 13.5px; color: var(--mut); line-height: 1.48; }
 
-@media (prefers-reduced-motion: reduce) {
-  .slide, .rise > * { transition: none !important; }
-  .intro .strike path, .intro .fix-word, .intro .mk, .intro .orbit { transition: none !important; }
-  .pain .strike path, .feat .gain, .shot { transition: none !important; }
-  .orbit .ring, .orbit .sat svg { animation: none; }
+/* Slide 8: Prospects (5 items) */
+.prospects-grid {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px;
 }
+.p-card { grid-column: span 2; }
+.p-card.wide { grid-column: span 3; }
+.p-num {
+  font: 600 11.5px var(--mono); color: var(--teal-d);
+  margin-bottom: 8px; display: block;
+}
+.p-card p { font-size: 13.5px; color: var(--mut); line-height: 1.48; }
+
+/* Slide 9: Final / Demo */
+.final-grid {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) auto;
+  gap: 48px; align-items: center;
+}
+.qr-box {
+  width: 224px; padding: 18px; background: #fff;
+  border: 1px solid var(--line-strong); border-radius: 20px;
+  box-shadow: var(--sh); display: block;
+  transition: transform .2s var(--ease);
+}
+.qr-box:hover { transform: scale(1.03); }
+.qr-box svg { display: block; width: 100%; height: auto; }
+.big-url {
+  display: inline-block; font: 600 clamp(28px, 3.6vw, 46px)/1.1 var(--mono);
+  color: var(--teal-d); text-decoration: none; letter-spacing: -.03em;
+  margin: 8px 0 14px;
+}
+.big-url:hover { text-decoration: underline; }
+
+/* Lightbox */
+.lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(15,18,21,.84); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 28px; opacity: 0; visibility: hidden;
+  transition: opacity .22s var(--ease), visibility 0s .22s;
+}
+.lightbox.open { opacity: 1; visibility: visible; transition: opacity .22s var(--ease); }
+.lightbox img {
+  max-width: 94vw; max-height: 88vh; border-radius: 12px;
+  box-shadow: 0 24px 64px rgba(0,0,0,.45);
+}
+.lb-close {
+  position: fixed; top: 18px; right: 24px;
+  background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25);
+  border-radius: 999px; padding: 8px 16px; font-size: 13px; cursor: pointer;
+}
+.lb-close:hover { background: rgba(255,255,255,.24); }
 
 /* Responsive */
 @media (max-width: 980px) {
-  .feat .inner { grid-template-columns: 1fr; gap: 24px; }
-  .cmp { min-width: 900px; }
-  .shot img { max-height: none; }
-  .crumb, .dots { display: none; }
-  .counter { margin-left: auto; }
-}
-@media (max-width: 640px) {
-  .topbar, .bottombar { padding: 0 16px; }
-  .slide { padding: 18px 16px; }
-  .hint { display: none; }
-  .btn.pdf { padding: 7px 12px; }
+  .slide { padding: 20px 20px; }
+  .topbar, .bottombar { padding: 0 18px; }
+  .hero-grid, .scope-grid, .cols-3, .cols-2, .git-grid, .final-grid { grid-template-columns: 1fr; }
+  .kpi-4 { grid-template-columns: repeat(2, 1fr); }
+  .prospects-grid { grid-template-columns: 1fr; }
+  .p-card, .p-card.wide { grid-column: span 1; }
+  .chart-bars { overflow-x: auto; min-width: 620px; }
+  .chart-card { overflow-x: auto; }
+  .qr-box { width: 170px; }
+  .crumb { display: none; }
 }
 
-/* PDF: the browser's "Save as PDF" — one 16:9 page per slide, every animation at its end state */
-.btn.pdf { padding: 6px 14px; flex: none; }
-@page { size: 13.333in 7.5in; margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+/* Print to PDF */
+@page { size: 16in 9in; margin: 0; }
 @media print {
-  html, body { height: auto; overflow: visible; background: var(--bg); }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; transition: none !important; animation: none !important; }
-  .topbar, .bottombar, .progress, #orb { display: none !important; }
+  html, body { height: auto; overflow: visible; background: #fff; }
+  .topbar, .bottombar, .progress, .lightbox { display: none !important; }
   .slide {
-    position: relative; inset: auto; height: 100vh; overflow: hidden; padding: 32px 56px;
-    opacity: 1 !important; visibility: visible !important; transform: none !important;
-    break-after: page; page-break-after: always;
+    position: static !important; opacity: 1 !important; visibility: visible !important;
+    transform: none !important; height: 9in; width: 16in; padding: 48px 64px;
+    page-break-after: always; break-after: page; overflow: hidden;
   }
-  .slide:last-child { break-after: auto; page-break-after: auto; }
-  .slot { background: radial-gradient(circle at 30% 30%, #f0947a, transparent 55%), radial-gradient(circle at 60% 60%, #3a9ba0, #1f6b71); }
-  /* PDF engines rasterize soft shadows into grey boxes: use hairlines instead */
-  .shot, .qr, .cmp-wrap, .orbit .hub, .mk i { box-shadow: none !important; }
-  .qr, .orbit .hub { border: 1px solid var(--line); }
-  .orbit .sat svg { filter: none; }
-  /* Always the desktop layout, whatever the print viewport */
-  .feat .inner { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr); gap: 48px; }
-  .shot img { max-height: calc(100vh - 80px); }
-  .shot.empty::after { max-height: calc(100vh - 80px); }
-  .intro .inner { grid-template-columns: 1.15fr .85fr; justify-items: stretch; text-align: left; gap: 40px; }
-  .intro h1 { margin-bottom: 0; }
-  .intro .fix-word { left: 45%; transform: rotate(-4deg); }
-  .stage { height: 440px; min-height: 0; }
-  .cmp { min-width: 0; }
-  .cmp-wrap { overflow: visible; }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .browser-frame, .qr-box { box-shadow: none !important; }
 }
 </style>
 </head>
 <body>
 
-<canvas id="orb" aria-hidden="true"></canvas>
-
 <header class="topbar">
   <a class="logo" href="#1">On<b>Time</b></a>
-  <span class="crumb" id="crumb"></span>
+  <div class="crumb" id="crumb">Прототип на GCP</div>
   <nav class="dots" id="dots" aria-label="Слайды"></nav>
-  <span class="counter" id="counter"></span>
-  <button class="btn pdf" id="pdf" title="Скачать PDF" aria-label="Скачать PDF"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M3 13h10"/></svg>PDF</button>
+  <div class="counter" id="counter">01 / 09</div>
 </header>
 
 <main id="deck">
 
-<!-- 00 · Intro: marketplace of goods -->
-<section class="slide intro" data-title="Маркетплейс товаров">
-  <div class="inner">
-    <h1>Маркетплейс<br><span class="word">товаров<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg><span class="fix-word" aria-hidden="true">услуг</span></span></h1>
-    <div class="stage">
-      <div class="mk-row">
-        <div class="mk wb"><i>WB</i>Wildberries</div>
-        <div class="mk oz"><i>ozon</i>Ozon</div>
-        <div class="mk kf"><i>kufar</i>Kufar</div>
+<!-- SLIDE 1: Working Prototype on GCP -->
+<section class="slide on" data-title="Прототип на GCP">
+  <div class="inner hero-grid">
+    <div>
+      <div class="eyebrow">01 · Защита проекта · GCP Production</div>
+      <h1>Рабочий прототип OnTime на GCP</h1>
+      <p class="lead">Платформа онлайн-записи, CRM и маркетплейс услуг. Развёрнуто в продакшене на Google Cloud Platform с HTTPS, автоматическим деплоем и живой базой.</p>
+      <div class="kpi-strip">
+        <div class="kpi"><b>75,4%</b><span>ТЗ реализовано (46/61)</span></div>
+        <div class="kpi"><b>318</b><span>коммитов в 3 репо</span></div>
+        <div class="kpi"><b>125,3 ч</b><span>по истории коммитов</span></div>
+      </div>
+      <div class="actions">
+        <a class="btn primary" href="https://on-time.by" target="_blank" rel="noopener">Открыть on-time.by ↗</a>
+        <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">План ТЗ (OnTime_Plan) ↗</a>
+      </div>
+    </div>
+    <div class="browser-frame">
+      <div class="browser-bar">
+        <i></i><i></i><i></i>
+        <span>https://on-time.by</span>
+        <span class="live">GCP · LIVE</span>
+      </div>
+      <div class="shot-wrap zoomable" tabindex="0" role="button" aria-label="Увеличить скриншот on-time.by" data-src="landing.png">
+        <img src="landing.png" alt="Главная страница рабочего прототипа on-time.by">
       </div>
     </div>
   </div>
 </section>
 
-<!-- 00 · Intro: goods crossed out, services written in -->
-<section class="slide intro fix" data-title="Маркетплейс услуг">
+<!-- SLIDE 2: Scope vs TZ (>75%) -->
+<section class="slide" data-title="Покрытие ТЗ (>75%)">
   <div class="inner">
-    <h1>Маркетплейс<br><span class="word"><span aria-hidden="true">товаров</span><svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg><span class="fix-word">услуг</span></span></h1>
-    <div class="stage">
-      <div class="mk-row" aria-hidden="true">
-        <div class="mk wb"><i>WB</i>Wildberries</div>
-        <div class="mk oz"><i>ozon</i>Ozon</div>
-        <div class="mk kf"><i>kufar</i>Kufar</div>
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">02 · Что взяли из ТЗ v1.3</div>
+        <h2>Реализовано более 75% сценариев ТЗ</h2>
       </div>
-      <div class="orbit">
-        <span class="hub">On<b>Time</b></span>
-        <div class="ring">
-          <div class="sat" style="--a:-90deg" title="Google Calendar"><svg viewBox="0 0 48 48" role="img" aria-label="Google Calendar"><rect x="3" y="3" width="42" height="42" rx="10" fill="#fff"/><path d="M3 13a10 10 0 0 1 10-10h22a10 10 0 0 1 10 10v2H3z" fill="#4285f4"/><path d="M3 36h21v9H13A10 10 0 0 1 3 35z" fill="#34a853"/><path d="M24 36h21v-1a10 10 0 0 1-10 10H24z" fill="#fbbc04"/><text x="24" y="32" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="15" fill="#4285f4">31</text></svg></div>
-          <div class="sat" style="--a:30deg" title="Telegram"><svg viewBox="0 0 48 48" role="img" aria-label="Telegram"><circle cx="24" cy="24" r="22" fill="#2aabee"/><path fill="#fff" d="M11.5 23.4 33.6 14.9c1-.4 1.9.2 1.6 1.8l-3.8 17.7c-.3 1.3-1 1.6-2.1 1l-5.8-4.3-2.8 2.7c-.3.3-.6.6-1.2.6l.4-5.9 10.8-9.8c.5-.4-.1-.7-.7-.3l-13.4 8.4-5.7-1.8c-1.2-.4-1.3-1.2.3-1.8z"/></svg></div>
-          <div class="sat" style="--a:150deg" title="Email"><svg viewBox="0 0 48 48" role="img" aria-label="Email"><rect x="3" y="3" width="42" height="42" rx="12" fill="#e0856a"/><rect x="11" y="15" width="26" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/><path d="M12 17l12 9 12-9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">Открыть OnTime_Plan.html ↗</a>
+    </div>
+    <div class="scope-grid">
+      <div class="card">
+        <div class="big-pct"><strong>75,4%</strong><span>46 из 61 варианта использования</span></div>
+        <div class="bar"><i style="width:75.4%"></i></div>
+        <div class="rel-list">
+          <div class="rel-item">
+            <span class="tag">v1</span>
+            <div>
+              <div class="nm"><b>Кабинет бизнеса, запись и ИИ</b><span>100%</span></div>
+              <div class="bar sm"><i style="width:100%"></i></div>
+            </div>
+            <span class="cnt">39 / 39</span>
+          </div>
+          <div class="rel-item">
+            <span class="tag">v3</span>
+            <div>
+              <div class="nm"><b>Маркетплейс, клиент и отзывы</b><span>78%</span></div>
+              <div class="bar sm"><i style="width:77.8%"></i></div>
+            </div>
+            <span class="cnt">7 / 9</span>
+          </div>
+          <div class="rel-item">
+            <span class="tag">v2</span>
+            <div>
+              <div class="nm"><b>Админка оператора</b><span>0%</span></div>
+              <div class="bar sm"><i class="zero" style="width:100%"></i></div>
+            </div>
+            <span class="cnt">0 / 5</span>
+          </div>
+          <div class="rel-item">
+            <span class="tag">v4</span>
+            <div>
+              <div class="nm"><b>Оплата тарифов счётом</b><span>0%</span></div>
+              <div class="bar sm"><i class="zero" style="width:100%"></i></div>
+            </div>
+            <span class="cnt">0 / 2</span>
+          </div>
+          <div class="rel-item">
+            <span class="tag">v5</span>
+            <div>
+              <div class="nm"><b>Модуль агентства</b><span>0%</span></div>
+              <div class="bar sm"><i class="zero" style="width:100%"></i></div>
+            </div>
+            <span class="cnt">0 / 6</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="scope-right">
+        <div class="card teal-top">
+          <h3>Что работает в продакшене</h3>
+          <ul class="clean-list">
+            <li><b>Кабинет бизнеса (v1):</b> регистрация с УНП, сеансы, услуги, мастера, ручные и онлайн-записи, заявки на звонок, CRM с тегами/блокировкой/CSV, аналитика.</li>
+            <li><b>Интеграции и сценарии:</b> Google Calendar OAuth, Telegram-бот, SMTP, визуальный редактор сценариев и повтор шагов.</li>
+            <li><b>Клиент и ИИ (v1 + v3):</b> запись на <code>/b/:slug</code>, лист ожидания, текстовый и голосовой ИИ-администратор, каталог, аккаунт клиента и отзывы.</li>
+          </ul>
+        </div>
+        <div class="card coral-top">
+          <h3>Что не вошло или сделано частично</h3>
+          <ul class="clean-list coral">
+            <li><b>Не реализованы релизы v2, v4, v5:</b> панель оператора (TOTP, модерация профилей/отзывов, журнал), выставление счетов за тарифы и агентский модуль.</li>
+            <li><b>4 пункта v1 в частичной готовности:</b> биллинг на моке, квоты ИИ без привязки к тарифам, загрузка фото/города каталога и журнал согласий на удаление данных.</li>
+          </ul>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 03 · Запись -->
-<section class="slide feat" data-title="Онлайн-запись 24/7 за минуту">
+<!-- SLIDE 3: TRR by Builds -->
+<section class="slide" data-title="TRR по билдам">
   <div class="inner">
-    <div>
-      <div class="kick"><div class="slot" data-k=".9" data-h=".5"></div><div class="eyebrow"><span class="n">03</span> Запись</div></div>
-      <p class="pain">Запись только по телефону<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg></p>
-      <h2 class="gain">Онлайн-запись <em>24/7</em> за&nbsp;минуту</h2>
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">03 · Test &amp; Release Readiness</div>
+        <h2>TRR по билдам и релизам</h2>
+      </div>
+      <a class="btn teal" href="OnTime_Plan.html" target="_blank" rel="noopener">Детали в OnTime_Plan.html ↗</a>
     </div>
-    <figure class="shot" data-file="landing.png">
-      <div class="mock-bar"><i></i><i></i><i></i><span>on-time.by</span></div>
-      <img src="landing.png" alt="Главная страница OnTime">
-    </figure>
-  </div>
-</section>
-
-<!-- 04 · Страница записи -->
-<section class="slide feat" data-title="Только свободное время">
-  <div class="inner">
-    <div>
-      <div class="kick"><div class="slot" data-k=".5" data-h=".3"></div><div class="eyebrow"><span class="n">04</span> Страница записи</div></div>
-      <p class="pain">Накладки и двойные записи<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg></p>
-      <h2 class="gain">Только <em>свободное</em> время</h2>
-    </div>
-    <figure class="shot" data-file="shots/booking.png">
-      <div class="mock-bar"><i></i><i></i><i></i><span>on-time.by/b/ваш-салон</span></div>
-      <img src="shots/booking.png" alt="Страница записи">
-    </figure>
-  </div>
-</section>
-
-<!-- 05 · Google Calendar -->
-<section class="slide feat" data-title="Всё в Google Calendar">
-  <div class="inner">
-    <div>
-      <div class="kick"><div class="slot" data-k=".8" data-h=".5"></div><div class="eyebrow"><span class="n">05</span> Google Calendar</div></div>
-      <p class="pain">Расписание только на платформе<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg></p>
-      <h2 class="gain">Всё в <em>Google Calendar</em></h2>
-    </div>
-    <figure class="shot" data-file="shots/calendar.png">
-      <div class="mock-bar"><i></i><i></i><i></i><span>Google Calendar</span></div>
-      <img src="shots/calendar.png" alt="Записи в Google Calendar">
-    </figure>
-  </div>
-</section>
-
-<!-- 06 · Напоминания -->
-<section class="slide feat" data-title="Напоминания уходят сами">
-  <div class="inner">
-    <div>
-      <div class="kick"><div class="slot" data-k="1.3" data-h=".75"></div><div class="eyebrow"><span class="n">06</span> Напоминания</div></div>
-      <p class="pain">Клиенты забывают о визите<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg></p>
-      <h2 class="gain">Напоминания приходят <em>сами</em></h2>
-    </div>
-    <figure class="shot" data-file="shots/reminders.png">
-      <div class="mock-bar"><i></i><i></i><i></i><span>on-time.by · Сценарии</span></div>
-      <img src="shots/reminders.png" alt="Сценарии напоминаний">
-    </figure>
-  </div>
-</section>
-
-<!-- 07 · Лист ожидания -->
-<section class="slide feat" data-title="Освободится — сразу узнаете">
-  <div class="inner">
-    <div>
-      <div class="kick"><div class="slot" data-k=".35" data-h=".15"></div><div class="eyebrow"><span class="n">07</span> Лист ожидания</div></div>
-      <p class="pain">Нужное время занято<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg></p>
-      <h2 class="gain">Освободится — <em>сразу узнаете</em></h2>
-    </div>
-    <figure class="shot" data-file="shots/waitlist.png">
-      <div class="mock-bar"><i></i><i></i><i></i><span>on-time.by · Лист ожидания</span></div>
-      <img src="shots/waitlist.png" alt="Лист ожидания">
-    </figure>
-  </div>
-</section>
-
-<!-- 08 · AI-администратор -->
-<section class="slide feat" data-title="AI консультирует и записывает">
-  <div class="inner">
-    <div>
-      <div class="kick"><div class="slot" data-k="1.7" data-h=".9"></div><div class="eyebrow"><span class="n">08</span> AI-администратор</div></div>
-      <p class="pain">Никто не берёт трубку<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg></p>
-      <h2 class="gain">AI консультирует и <em>записывает</em></h2>
-    </div>
-    <figure class="shot" data-file="shots/ai-chat.png">
-      <div class="mock-bar"><i></i><i></i><i></i><span>on-time.by · Веб-чат</span></div>
-      <img src="shots/ai-chat.png" alt="Чат с AI-администратором">
-    </figure>
-  </div>
-</section>
-
-<!-- 09 · Telegram и Email -->
-<section class="slide feat" data-title="Уведомления бесплатно">
-  <div class="inner">
-    <div>
-      <div class="kick"><div class="slot" data-k=".6" data-h=".5"></div><div class="eyebrow"><span class="n">09</span> Telegram и Email</div></div>
-      <p class="pain">SMS стоят денег<svg class="strike" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 12 C 20 8, 38 13, 55 9 S 85 7, 98 10"/></svg></p>
-      <h2 class="gain">Уведомления <em>бесплатно</em></h2>
-    </div>
-    <figure class="shot" data-file="shots/telegram.png">
-      <div class="mock-bar"><i></i><i></i><i></i><span>Telegram и Email</span></div>
-      <img src="shots/telegram.png" alt="Уведомления в Telegram">
-    </figure>
-  </div>
-</section>
-
-<!-- 10 · Competitors -->
-<section class="slide cmp-slide" data-title="Сравнение с конкурентами">
-  <div class="inner rise">
-    <div class="kick"><div class="slot" data-k="1" data-h=".6"></div><div class="eyebrow"><span class="n">10</span> Сравнение</div></div>
-    <h2 class="gain">Всё нужное — <em>в одном сервисе</em></h2>
-    <div class="cmp-wrap">
-      <table class="cmp">
-        <thead><tr><th scope="col"></th><th scope="col"><span>Онлайн-запись 24/7</span></th><th scope="col"><span>Google Calendar в обе стороны</span></th><th scope="col"><span>Telegram-уведомления</span></th><th scope="col"><span>Email-уведомления</span></th><th scope="col"><span>Лист ожидания</span></th><th scope="col"><span>Авто-оповещение о свободном окне</span></th><th scope="col"><span>AI-администратор записывает сам</span></th><th scope="col"><span>Голосовой AI</span></th><th scope="col"><span>Конструктор сценариев</span></th><th scope="col"><span>Без комиссии с записей</span></th><th scope="col"><span>Онлайн-оплата</span></th><th scope="col"><span>Мобильное приложение</span></th></tr></thead>
+    <div class="trr-wrap">
+      <table class="trr">
+        <thead>
+          <tr>
+            <th>Билд / Релиз</th>
+            <th>Функциональность по ТЗ</th>
+            <th>Покрытие</th>
+            <th>Проверки и пайплайн (CI/CD)</th>
+            <th>Статус TRR</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr class="us"><th scope="row">On<b>Time</b></th><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td></tr>
-          <tr><th scope="row">YCLIENTS</th><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Altegio</th><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">DIKIDI</th><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Битрикс24</th><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Zen24</th><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td></tr>
-          <tr><th scope="row">Sonline</th><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td></tr>
-          <tr><th scope="row">EasyWeek</th><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Booksy</th><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Fresha</th><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">SimplyBook.me</th><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Setmore</th><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Calendly</th><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
-          <tr><th scope="row">Square</th><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="x" aria-label="нет">—</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td><td class="y" aria-label="есть">✓</td></tr>
+          <tr>
+            <td><b>Build v1</b><br><span class="mono" style="font-size:12px">Core CRM + AI</span></td>
+            <td>Аккаунт и УНП, записи и календарь, услуги/мастера, Google Calendar, Telegram, SMTP, сценарии, CRM, аналитика, публичная запись, ИИ-чат и голос, C++ планировщик слотов.</td>
+            <td><b class="mono">39 / 39</b><br><span style="font-size:12px">4 частично</span></td>
+            <td>Backend CI: <code>ruff</code> + <code>pytest</code> на PostgreSQL.<br>Frontend CI: <code>tsc</code> + <code>vite build</code>.</td>
+            <td><span class="pill ok">READY · GCP</span></td>
+          </tr>
+          <tr>
+            <td><b>Build v3</b><br><span class="mono" style="font-size:12px">Marketplace</span></td>
+            <td>Поиск в каталоге (<code>/catalog</code>), карточка бизнеса, аккаунт клиента (<code>/account</code>), отзывы и ответы владельца, привязка Telegram.</td>
+            <td><b class="mono">7 / 9</b><br><span style="font-size:12px">без модерации</span></td>
+            <td>Слито в <code>main</code> через PR #33–#35 (frontend) и PR #23–#25 (backend).</td>
+            <td><span class="pill teal">READY · 78%</span></td>
+          </tr>
+          <tr>
+            <td><b>Infra Build</b><br><span class="mono" style="font-size:12px">GCP + Docker</span></td>
+            <td>Docker Compose, Nginx reverse proxy, Let's Encrypt HTTPS (443 + redirect), автодеплой по SSH при merge в <code>main</code>.</td>
+            <td><b class="mono">100%</b><br><span style="font-size:12px">prod live</span></td>
+            <td>PR-гейт: <code>compose config</code>, тест Nginx с self-signed cert, <code>hadolint</code>, healthcheck после деплоя.</td>
+            <td><span class="pill ok">DEPLOYED</span></td>
+          </tr>
+          <tr>
+            <td><b>v2 · v4 · v5</b><br><span class="mono" style="font-size:12px">Backlog</span></td>
+            <td>Админка оператора (v2), оплата тарифов счётом (v4), заявки и отчёты агентства (v5).</td>
+            <td><b class="mono">0 / 13</b><br><span style="font-size:12px">в плане</span></td>
+            <td>Архитектурно зафиксированы в ТЗ v1.3 и схеме <code>OnTime_Plan.html</code>.</td>
+            <td><span class="pill mut">DEFERRED</span></td>
+          </tr>
         </tbody>
       </table>
     </div>
-    <p class="src">✓ — функция встроена в сервис; прочерк — нет, только через сторонние интеграции или не подтверждено открытыми источниками (октябрь 2026).</p>
+    <div class="trr-foot">
+      <p>Статусы проверены по коду <code>ontime-backend</code> и <code>ontime-frontend</code> на 16–17.12.2026.</p>
+      <a class="btn" href="https://on-time.by" target="_blank" rel="noopener">Проверить билд на on-time.by ↗</a>
+    </div>
   </div>
 </section>
 
-<!-- Final -->
-<section class="slide" data-title="on-time.by">
-  <div class="inner final rise">
-    <div class="slot" data-k="1" data-h=".6" style="--s:110px"></div>
-    <!-- <h2>OnTime готов к первым клиентам. А ты?</h2> -->
-    <a class="qr" href="https://on-time.by" target="_blank" rel="noopener" aria-label="QR-код: on-time.by">
-      <svg viewBox="-2 -2 29 29" shape-rendering="crispEdges"><path stroke="#000" d="M0 0.5h7m3 0h2m6 0h7m-25 1h1m5 0h1m2 0h3m6 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m4 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m5 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m5 0h3m3 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m2 0h1m6 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-17 1h4m3 0h2m-16 1h2m3 0h1m4 0h4m1 0h1m1 0h2m1 0h1m-21 1h2m1 0h1m2 0h1m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m1 0h2m-24 1h2m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m5 0h2m1 0h1m-25 1h2m5 0h2m4 0h1m2 0h1m1 0h4m-22 1h1m1 0h1m3 0h4m3 0h1m1 0h5m4 0h1m-24 1h3m1 0h1m2 0h2m2 0h2m1 0h2m1 0h2m3 0h2m-25 1h2m1 0h2m1 0h1m2 0h1m2 0h4m5 0h2m1 0h1m-22 1h1m4 0h2m1 0h4m1 0h2m1 0h3m-22 1h4m2 0h4m2 0h1m1 0h1m1 0h5m2 0h1m-16 1h1m1 0h1m5 0h1m3 0h1m3 0h1m-25 1h7m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m-25 1h1m5 0h1m4 0h1m1 0h1m1 0h2m3 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m3 0h1m2 0h8m2 0h2m-25 1h1m1 0h3m1 0h1m2 0h2m2 0h3m1 0h1m2 0h1m1 0h2m-24 1h1m1 0h3m1 0h1m1 0h1m3 0h4m3 0h3m1 0h2m-25 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-21 1h7m4 0h1m4 0h3m2 0h1m2 0h1"/></svg>
+<!-- SLIDE 4: Team & Resources -->
+<section class="slide" data-title="Команда и ресурсы">
+  <div class="inner">
+    <div class="eyebrow">04 · Организация работы</div>
+    <h2>Как сработала команда и какие ресурсы понадобились</h2>
+    <p class="lead" style="margin-bottom:22px">Разработка велась короткими итерациями с регулярными релизами в общий стенд на GCP.</p>
+    <div class="cols-3">
+      <div class="card teal-top">
+        <h3>Процесс по Scrum</h3>
+        <ul class="clean-list">
+          <li><b>Спринт 1 неделя:</b> планирование и закрытие задач еженедельно на протяжении 14 активных недель.</li>
+          <li><b>Распределение задач:</b> тимлид декомпозировал ТЗ и назначал таски каждому участнику.</li>
+          <li><b>Код-ревью и ветки:</b> работа через <code>dev</code> / feature-ветки и Pull Requests перед попаданием в <code>main</code>.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Вклад и масштаб</h3>
+        <div class="stat-line"><span>Участников в репозиториях</span><b>4 чел.</b></div>
+        <div class="stat-line"><span>Период разработки</span><b>10.09 — 17.12</b></div>
+        <div class="stat-line"><span>Frontend (PR / коммиты)</span><b>35 PR · 156</b></div>
+        <div class="stat-line"><span>Backend (PR / коммиты)</span><b>25 PR · 149</b></div>
+        <div class="stat-line"><span>Infrastructure</span><b>3 PR · 13</b></div>
+      </div>
+      <div class="card coral-top">
+        <h3>Понадобившиеся ресурсы</h3>
+        <ul class="clean-list coral">
+          <li><b>Сервер в облаке:</b> средства на запуск и поддержание виртуальной машины в Google Cloud Platform (Docker + PostgreSQL + Nginx).</li>
+          <li><b>Домен и SSL:</b> регистрация и настройка домена <code>on-time.by</code> + сертификаты Let's Encrypt.</li>
+          <li><b>Внешние API:</b> доступ к hosted LLM и Azure Speech для текстового и голосового ИИ-администратора.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: Development Time from Git -->
+<section class="slide" data-title="Время разработки (Git)">
+  <div class="inner">
+    <div class="eyebrow">05 · Трудозатраты по истории коммитов</div>
+    <h2>125,3 часа разработки за 15 недель</h2>
+    <div class="kpi-4">
+      <div class="kpi"><b>125,3 ч</b><span>суммарно по 3 репо</span></div>
+      <div class="kpi"><b>8,4 ч/нед</b><span>среднее за 15 недель</span></div>
+      <div class="kpi"><b>8,9 ч/нед</b><span>по 14 активным неделям</span></div>
+      <div class="kpi"><b>22,5 ч</b><span>пик (неделя 12.10, 52 коммита)</span></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-bars" id="weekChart" aria-label="График часов разработки по неделям"></div>
+      <div class="method-note">
+        <span>Методика (git-hours): группировка коммитов по автору с порогом сессии 2 ч и стартом сессии 45 мин.</span>
+        <span class="mono">frontend + backend + infrastructure</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: Git History Screenshots -->
+<section class="slide" data-title="История Git">
+  <div class="inner">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">06 · История разработки</div>
+        <h2>Git-история: Frontend, Backend, Infrastructure</h2>
+      </div>
+      <span class="mono" style="font-size:12.5px;color:var(--mut)">Нажмите на любой скриншот для увеличения</span>
+    </div>
+    <div class="git-grid">
+      <div class="git-card zoomable" tabindex="0" role="button" aria-label="Открыть git-историю frontend" data-src="shots/git-frontend.png">
+        <div class="git-head">ontime-frontend<span>156 commits</span></div>
+        <div class="git-img"><img src="shots/git-frontend.png" alt="История коммитов репозитория ontime-frontend"></div>
+      </div>
+      <div class="git-card zoomable" tabindex="0" role="button" aria-label="Открыть git-историю backend" data-src="shots/git-backend.png">
+        <div class="git-head">ontime-backend<span>149 commits</span></div>
+        <div class="git-img"><img src="shots/git-backend.png" alt="История коммитов репозитория ontime-backend"></div>
+      </div>
+      <div class="git-card zoomable" tabindex="0" role="button" aria-label="Открыть git-историю infrastructure" data-src="shots/git-infrastructure.png">
+        <div class="git-head">ontime-infrastructure<span>13 commits</span></div>
+        <div class="git-img"><img src="shots/git-infrastructure.png" alt="История коммитов репозитория ontime-infrastructure"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: Bottlenecks -->
+<section class="slide" data-title="Узкие места">
+  <div class="inner">
+    <div class="eyebrow coral">07 · Узкие места</div>
+    <h2>Где возникли главные сложности</h2>
+    <div class="cols-2" style="margin-top:18px">
+      <div class="card coral-top">
+        <h3>Рынок и выход на аудиторию</h3>
+        <div class="bn-item">
+          <b>Перенасыщенный рынок CRM</b>
+          <p>У малого бизнеса уже есть привычные инструменты записи. Переход требует миграции базы клиентов и переобучения администраторов.</p>
+        </div>
+        <div class="bn-item">
+          <b>Сложность модели CRM + Marketplace</b>
+          <p>Двусторонний продукт тяжелее запускать: бизнесу нужен поток клиентов из каталога, а клиентам — достаточное число салонов в каталоге.</p>
+        </div>
+      </div>
+      <div class="card teal-top">
+        <h3>Процесс разработки</h3>
+        <div class="bn-item">
+          <b>Сильная привязка к конкретным участникам</b>
+          <p>Высокая концентрация ключевых коммитов и архитектурного контекста в одних руках замедляет параллельную работу над фичами.</p>
+        </div>
+        <div class="bn-item">
+          <b>Разделение обязанностей появилось не сразу</b>
+          <p>На старте не было жёстких границ ролей — чёткое разделение на frontend, backend и инфраструктуру сформировалось уже в процессе спринтов.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: Prospects (30 sec) -->
+<section class="slide" data-title="Перспективы">
+  <div class="inner">
+    <div class="eyebrow">08 · Перспективы развития · 30 сек</div>
+    <h2>5 точек роста продукта после MVP</h2>
+    <div class="prospects-grid" style="margin-top:18px">
+      <div class="card p-card card-hover">
+        <span class="p-num">01 · КОНТЕНТ</span>
+        <h3>Короткие видео (Reels / Shorts)</h3>
+        <p>Публикация коротких видеоработ в формате TikTok, Instagram Reels и YouTube Shorts прямо в карточках мастеров и каталоге.</p>
+      </div>
+      <div class="card p-card card-hover">
+        <span class="p-num">02 · МАСТЕРА</span>
+        <h3>Telegram-бот для мастеров</h3>
+        <p>Без отдельного логина в CRM: мгновенные уведомления «к тебе записались / отменили» и команда <code>/today</code> со своим расписанием.</p>
+      </div>
+      <div class="card p-card card-hover">
+        <span class="p-num">03 · МЕССЕНДЖЕРЫ</span>
+        <h3>ИИ-администратор в Telegram и IG</h3>
+        <p>Вывод ИИ с веб-страницы в Telegram-бот бизнеса и Instagram Direct — туда, где клиенты уже спрашивают «есть окошко на завтра после 18?».</p>
+      </div>
+      <div class="card p-card wide card-hover teal-top">
+        <span class="p-num">04 · ВЫРУЧКА БИЗНЕСА</span>
+        <h3>Повторная запись в 1 клик, абонементы и сертификаты</h3>
+        <p>Прямой рост LTV и повторных визитов для барбершопов, массажа, фитнеса и маникюра без лишних шагов при бронировании.</p>
+      </div>
+      <div class="card p-card wide card-hover coral-top">
+        <span class="p-num">05 · УТИЛИЗАЦИЯ СЛОТОВ</span>
+        <h3>«Горящие окна» — динамические скидки</h3>
+        <p>Если запись отменилась менее чем за 6 часов и лист ожидания пуст — сценарий автоматически предлагает клиентам скидку 10–15% на этот слот.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9: Live Demo & Q&A -->
+<section class="slide" data-title="Live Demo">
+  <div class="inner final-grid">
+    <div>
+      <div class="eyebrow">09 · Демонстрация и вопросы</div>
+      <h1>Живой прототип готов к проверке</h1>
+      <a class="big-url" href="https://on-time.by" target="_blank" rel="noopener">on-time.by ↗</a>
+      <p class="lead" style="margin-bottom:24px">Отсканируйте QR-код с телефона или откройте ссылку. Для детального разбора требований и статусов доступна интерактивная карта ТЗ.</p>
+      <div class="actions">
+        <a class="btn primary" href="https://on-time.by" target="_blank" rel="noopener">Перейти к прототипу ↗</a>
+        <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">Открыть OnTime_Plan.html ↗</a>
+      </div>
+    </div>
+    <a class="qr-box" href="https://on-time.by" target="_blank" rel="noopener" aria-label="QR-код: on-time.by">
+      <svg viewBox="-2 -2 29 29" shape-rendering="crispEdges"><path stroke="#0f1215" d="M0 0.5h7m3 0h2m6 0h7m-25 1h1m5 0h1m2 0h3m6 0h1m5 0h1m-25 1h1m1 0h3m1 0h1m4 0h1m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m1 0h5m5 0h1m1 0h3m1 0h1m-25 1h1m1 0h3m1 0h1m5 0h3m3 0h1m1 0h3m1 0h1m-25 1h1m5 0h1m1 0h1m2 0h1m6 0h1m5 0h1m-25 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-17 1h4m3 0h2m-16 1h2m3 0h1m4 0h4m1 0h1m1 0h2m1 0h1m-21 1h2m1 0h1m2 0h1m1 0h1m2 0h2m1 0h1m2 0h2m1 0h1m1 0h2m-24 1h2m1 0h1m1 0h2m1 0h1m1 0h2m2 0h1m5 0h2m1 0h1m-25 1h2m5 0h2m4 0h1m2 0h1m1 0h4m-22 1h1m1 0h1m3 0h4m3 0h1m1 0h5m4 0h1m-24 1h3m1 0h1m2 0h2m2 0h2m1 0h2m1 0h2m3 0h2m-25 1h2m1 0h2m1 0h1m2 0h1m2 0h4m5 0h2m1 0h1m-22 1h1m4 0h2m1 0h4m1 0h2m1 0h3m-22 1h4m2 0h4m2 0h1m1 0h1m1 0h5m2 0h1m-16 1h1m1 0h1m5 0h1m3 0h1m3 0h1m-25 1h7m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m3 0h1m-25 1h1m5 0h1m4 0h1m1 0h1m1 0h2m3 0h1m3 0h1m-25 1h1m1 0h3m1 0h1m3 0h1m2 0h8m2 0h2m-25 1h1m1 0h3m1 0h1m2 0h2m2 0h3m1 0h1m2 0h1m1 0h2m-24 1h1m1 0h3m1 0h1m1 0h1m3 0h4m3 0h3m1 0h2m-25 1h1m5 0h1m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2m-21 1h7m4 0h1m4 0h3m2 0h1m2 0h1"/></svg>
     </a>
-    <a class="url" href="https://on-time.by" target="_blank" rel="noopener">on-time.by</a>
-    <p>Наведите камеру на код или откройте ссылку</p>
   </div>
 </section>
 
 </main>
 
 <footer class="bottombar">
-  <span class="hint">← → или пробел · свайп на телефоне</span>
+  <div>Клавиши ← / → или Space · Esc закрывает предпросмотр</div>
   <div class="nav-btns">
-    <button class="btn" id="prev" aria-label="Назад">←</button>
-    <button class="btn k" id="next" aria-label="Далее">Далее →</button>
+    <button class="btn" id="printBtn" type="button">PDF</button>
+    <button class="btn" id="prevBtn" type="button" aria-label="Предыдущий слайд">← Назад</button>
+    <button class="btn primary" id="nextBtn" type="button" aria-label="Следующий слайд">Далее →</button>
   </div>
 </footer>
 <div class="progress" id="progress"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Увеличенный скриншот">
+  <button class="lb-close" id="lbClose" type="button">Закрыть (Esc)</button>
+  <img id="lbImg" src="" alt="">
+</div>
+
 <script>
-const deck = document.getElementById('deck');
 const slides = [...document.querySelectorAll('.slide')];
-const dots = document.getElementById('dots');
+const dotsEl = document.getElementById('dots');
 const crumb = document.getElementById('crumb');
 const counter = document.getElementById('counter');
 const progress = document.getElementById('progress');
-const prev = document.getElementById('prev');
-const next = document.getElementById('next');
-const pad = n => String(n).padStart(2, '0');
-let current = -1;
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
 
-slides.forEach((slide, i) => {
-  const dot = document.createElement('button');
-  dot.className = 'dot';
-  dot.title = slide.dataset.title;
-  dot.setAttribute('aria-label', slide.dataset.title);
-  dot.onclick = () => go(i);
-  dots.appendChild(dot);
+let idx = 0;
+
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot';
+  b.type = 'button';
+  b.setAttribute('aria-label', `Слайд ${i + 1}: ${s.dataset.title || ''}`);
+  b.addEventListener('click', () => go(i));
+  dotsEl.appendChild(b);
 });
+const dots = [...dotsEl.querySelectorAll('.dot')];
 
-function go(index) {
-  index = Math.max(0, Math.min(slides.length - 1, index));
-  if (index === current) return;
-  const intro = i => slides[i]?.classList.contains('intro');
-  deck.classList.toggle('morph', intro(index) && intro(current));
-  current = index;
-  slides.forEach((slide, i) => {
-    slide.classList.toggle('on', i === index);
-    slide.classList.toggle('past', i < index);
-    slide.setAttribute('aria-hidden', i !== index);
+function go(n, pushHash = true) {
+  idx = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => {
+    s.classList.toggle('on', i === idx);
+    s.classList.toggle('past', i < idx);
   });
-  [...dots.children].forEach((dot, i) => dot.classList.toggle('on', i === index));
-  slides[index].scrollTop = 0;
-  crumb.textContent = slides[index].dataset.title;
-  counter.textContent = `${pad(index + 1)} / ${pad(slides.length)}`;
-  progress.style.width = `${(index + 1) / slides.length * 100}%`;
-  prev.disabled = index === 0;
-  next.disabled = index === slides.length - 1;
-  history.replaceState(null, '', `#${index + 1}`);
+  dots.forEach((d, i) => d.classList.toggle('on', i === idx));
+  crumb.textContent = slides[idx].dataset.title || '';
+  counter.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+  progress.style.width = `${((idx + 1) / slides.length) * 100}%`;
+  prevBtn.disabled = idx === 0;
+  nextBtn.disabled = idx === slides.length - 1;
+  if (pushHash) history.replaceState(null, '', `#${idx + 1}`);
 }
 
-prev.onclick = () => go(current - 1);
-next.onclick = () => go(current + 1);
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+prevBtn.addEventListener('click', () => go(idx - 1));
+nextBtn.addEventListener('click', () => go(idx + 1));
+document.getElementById('printBtn').addEventListener('click', () => window.print());
 
-addEventListener('keydown', e => {
-  if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
-  else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
-  else if (e.key === 'Home') go(0);
-  else if (e.key === 'End') go(slides.length - 1);
-  else if (e.key === 'f' || e.key === 'а') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+/* Weekly hours chart (git-hours across frontend + backend + infrastructure) */
+const WEEKS = [
+  ['07.09', 3.8], ['14.09', 0.8], ['21.09', 9.6], ['28.09', 14.9],
+  ['05.10', 22.3], ['12.10', 22.5], ['19.10', 5.2], ['26.10', 9.7],
+  ['02.11', 0.8], ['09.11', 20.0], ['16.11', 1.5], ['23.11', 0.0],
+  ['30.11', 5.0], ['07.12', 5.4], ['14.12', 3.8]
+];
+const maxH = Math.max(...WEEKS.map(w => w[1]));
+const chart = document.getElementById('weekChart');
+WEEKS.forEach(([label, h]) => {
+  const peak = h >= 20;
+  const pct = maxH ? Math.round((h / maxH) * 100) : 0;
+  const col = document.createElement('div');
+  col.className = 'wcol';
+  col.innerHTML = `
+    <span class="val ${peak ? 'peak' : ''}">${h > 0 ? h.toFixed(1) : '0'}</span>
+    <div class="bar-v ${peak ? 'peak' : ''} ${h === 0 ? 'zero' : ''}" style="height:${Math.max(pct, h > 0 ? 4 : 1)}%" title="${label}: ${h} ч"></div>
+    <span class="lbl">${label}</span>`;
+  chart.appendChild(col);
 });
 
-let touch = null;
-addEventListener('touchstart', e => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
-addEventListener('touchend', e => {
-  if (!touch) return;
-  const dx = e.changedTouches[0].clientX - touch[0];
-  const dy = e.changedTouches[0].clientY - touch[1];
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1));
-  touch = null;
-});
-
-addEventListener('hashchange', () => go(parseInt(location.hash.slice(1), 10) - 1 || 0));
-go(parseInt(location.hash.slice(1), 10) - 1 || 0);
-
-/* PDF: while printing every slide is "on" so the marker strokes, gains and screenshots show */
-addEventListener('beforeprint', () => slides.forEach(s => s.classList.add('on')));
-addEventListener('afterprint', () => slides.forEach((s, i) => s.classList.toggle('on', i === current)));
-document.getElementById('pdf').onclick = () => print();
-
-document.querySelectorAll('.shot img').forEach(img => {
-  const empty = () => img.closest('.shot').classList.add('empty');
-  if (img.complete && !img.naturalWidth) empty(); else img.addEventListener('error', empty);
-});
-
-/* The landing's Three.js shader orb: it flies to the .slot of the open slide */
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-try {
-  const canvas = document.getElementById('orb');
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -3000, 3000);
-  camera.position.z = 10;
-  const u = { t: { value: 0 }, k: { value: .9 }, h: { value: .5 } };
-  const material = new THREE.ShaderMaterial({
-    uniforms: u,
-    vertexShader: `uniform float t;uniform float k;varying vec3 vN;varying vec3 vP;void main(){vec3 p=position;float d=sin(p.x*2.+t)*sin(p.y*2.3+t*1.1)*sin(p.z*2.1+t*.9);p+=normal*d*.2*k;vP=p;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-    fragmentShader: `uniform float t;uniform float h;varying vec3 vN;varying vec3 vP;void main(){
-float n=(sin(vP.x*2.2+t*.7)+sin(vP.y*2.6-t*.5)+sin(vP.z*2.3+t*.6))/6.+.5;
-vec3 teal=vec3(.23,.61,.63),coral=vec3(.88,.52,.42),dark=vec3(.08,.2,.22),cream=vec3(.99,.97,.95);
-vec3 col=mix(teal,coral,smoothstep(.3,.7,n+(h-.5)*.9));
-col=mix(col,dark,smoothstep(.62,.95,1.-n)*.35);
-float l=dot(vN,normalize(vec3(-.5,.7,.8)))*.5+.5;col*=.78+.34*l;
-col=mix(col,cream,pow(1.-abs(vN.z),3.)*.5);
-gl_FragColor=vec4(col,1.);}`
+/* Lightbox for screenshots */
+const lb = document.getElementById('lightbox');
+const lbImg = document.getElementById('lbImg');
+function openLb(src, alt) {
+  lbImg.src = src;
+  lbImg.alt = alt || '';
+  lb.classList.add('open');
+}
+function closeLb() { lb.classList.remove('open'); }
+document.querySelectorAll('.zoomable').forEach(el => {
+  const trigger = () => openLb(el.dataset.src, el.querySelector('img')?.alt);
+  el.addEventListener('click', trigger);
+  el.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
   });
-  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 48), material);
-  scene.add(orb);
+});
+document.getElementById('lbClose').addEventListener('click', closeLb);
+lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
 
-  let W = 1, H = 1, mx = 0, my = 0;
-  const cur = { x: innerWidth * .7, y: innerHeight * .5, s: 200 };
-  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-  function resize() {
-    W = innerWidth; H = innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.setSize(W, H, false);
-    camera.left = -W / 2; camera.right = W / 2; camera.top = H / 2; camera.bottom = -H / 2;
-    camera.updateProjectionMatrix();
+/* Keyboard & Touch */
+document.addEventListener('keydown', e => {
+  if (lb.classList.contains('open')) {
+    if (e.key === 'Escape') closeLb();
+    return;
   }
-  resize();
-  addEventListener('resize', resize);
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.target.closest('a,button'))) {
+    e.preventDefault(); go(idx + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+    e.preventDefault(); go(idx - 1);
+  } else if (e.key === 'Home') {
+    e.preventDefault(); go(0);
+  } else if (e.key === 'End') {
+    e.preventDefault(); go(slides.length - 1);
+  } else if (/^[1-9]$/.test(e.key)) {
+    const n = Number(e.key) - 1;
+    if (n < slides.length) go(n);
+  }
+});
 
-  const clock = new THREE.Clock();
-  (function frame() {
-    const slot = slides[current].querySelector('.slot');
-    if (slot) {
-      const q = slot.getBoundingClientRect();
-      const f = reduced ? 1 : .1;
-      const dx = (q.left + q.width / 2 - cur.x) * f, dy = (q.top + q.height / 2 - cur.y) * f;
-      cur.x += dx; cur.y += dy; cur.s += (q.width / 2.2 - cur.s) * f;
-      const sx = Math.min(Math.abs(dx) * .012, .3), sy = Math.min(Math.abs(dy) * .012, .3);
-      orb.scale.set(cur.s * (1 + sx - sy * .5), cur.s * (1 + sy - sx * .5), cur.s);
-      u.k.value += ((+slot.dataset.k || .9) - u.k.value) * .06;
-      u.h.value += ((+slot.dataset.h || .5) - u.h.value) * .06;
-    } else {
-      cur.s += (0 - cur.s) * (reduced ? 1 : .1);
-      orb.scale.setScalar(Math.max(cur.s, .001));
-    }
-    orb.position.set(cur.x - W / 2, H / 2 - cur.y, 0);
-    if (!reduced) u.t.value = clock.getElapsedTime() * .8;
-    orb.rotation.y += (mx * 1.2 - orb.rotation.y) * .04;
-    orb.rotation.x += (my * .8 - orb.rotation.x) * .04;
-    renderer.render(scene, camera);
-    requestAnimationFrame(frame);
-  })();
-} catch (e) {
-  document.body.classList.add('no-gl');
-}
+let tx = 0;
+document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - tx;
+  if (Math.abs(dx) > 50) go(dx < 0 ? idx + 1 : idx - 1);
+}, { passive: true });
+
+const initHash = parseInt(location.hash.replace('#', ''), 10);
+go(Number.isFinite(initHash) ? initHash - 1 : 0, false);
 </script>
 </body>
 </html>
