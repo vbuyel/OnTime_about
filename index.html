@@ -723,30 +723,25 @@ table.trr td b { color: var(--ink); font-weight: 600; }
       <div class="chart-card">
         <div class="chart-bars" id="weekChart" aria-label="График часов разработки по неделям"></div>
         <div class="method-box">
-          <b>Как посчитано время (git-hours):</b> коммиты по 3 репозиториям группируются по автору. Если пауза между коммитами <b>≤ 2 ч</b> — засчитывается реальный интервал внутри сессии; если <b>&gt; 2 ч</b> — начинается новая сессия с базой <b>+45 мин</b> на работу до первого коммита.
+          <b>Расчёт (git-hours):</b> коммиты по 3 репо группируются по автору. Пауза <b>≤ 2 ч</b> — реальный интервал сессии; <b>&gt; 2 ч</b> — новая сессия с базой <b>+45 мин</b>.
         </div>
       </div>
       <div class="card teal-top" style="padding:18px 20px">
-        <h3>Кто что делал и сколько времени</h3>
+        <h3>Кто что делал</h3>
         <div class="contrib-list">
           <div class="contrib-item">
-            <div class="contrib-top"><b>Влад Буель (Team Lead)</b><span class="hrs">103,4 ч · 265 комм.</span></div>
+            <div class="contrib-top"><b>Влад Буель (Team Lead)</b><span class="hrs">265 комм.</span></div>
             <p>Архитектура, ядро Backend и Frontend, ИИ-администратор (чат/голос), лендинг, интеграции.</p>
           </div>
           <div class="contrib-item">
-            <div class="contrib-top"><b>Святослав</b><span class="hrs">13,3 ч · 26 комм.</span></div>
+            <div class="contrib-top"><b>Святослав</b><span class="hrs">26 комм.</span></div>
             <p>Frontend: кабинеты директора и менеджера, календарь, каталог, записи и сеансы.</p>
           </div>
           <div class="contrib-item">
-            <div class="contrib-top"><b>Станислав Трошин</b><span class="hrs">6,4 ч · 20 комм.</span></div>
+            <div class="contrib-top"><b>Станислав Трошин</b><span class="hrs">20 комм.</span></div>
             <p>DevOps и CI/CD: GitHub Actions (ruff, pytest, tsc, hadolint), Nginx, SSH-деплой.</p>
           </div>
-          <div class="contrib-item">
-            <div class="contrib-top"><b>Артём Колтун</b><span class="hrs">3,8 ч · 5 комм.</span></div>
-            <p>Backend: API кабинетов директора/менеджера, календарь, Google Sync, сессии.</p>
-          </div>
         </div>
-        <div class="contrib-foot">+ 0,8 ч (1 коммит Codex) — перенос планировщика слотов на C++ / pybind11.</div>
       </div>
     </div>
   </div>
