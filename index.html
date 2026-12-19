@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OnTime — Защита проекта</title>
-<meta name="description" content="Защита проекта OnTime: рабочий прототип на GCP (on-time.by), покрытие ТЗ >75%, TRR по билдам, команда, время по Git, узкие места и перспективы.">
+<meta name="description" content="Защита проекта OnTime: рабочий прототип (on-time.by), покрытие ТЗ >75%, TRR, команда, время по Git, узкие места и перспективы.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -273,14 +273,31 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 .trr-foot p { font-size: 13px; color: var(--mut); }
 
 /* Slide 4: Team & Resources */
-.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cols-3 .card { padding: 16px 18px; }
 .stat-line {
   display: flex; justify-content: space-between; align-items: baseline;
-  padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+  padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px;
 }
 .stat-line:last-child { border-bottom: 0; }
 .stat-line span { color: var(--mut); }
-.stat-line b { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+.stat-line b { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+.scrum-shots {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px; margin-top: 16px;
+}
+.scrum-shot {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--r); overflow: hidden; cursor: zoom-in;
+  transition: transform .18s var(--ease), border-color .18s, box-shadow .18s;
+}
+.scrum-shot:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: var(--sh); }
+.scrum-shot-img { overflow: hidden; background: #fff; width: 100%; }
+.scrum-shot-img img {
+  display: block; width: 100%; height: auto;
+  transition: transform .28s var(--ease);
+}
+.scrum-shot:hover .scrum-shot-img img { transform: scale(1.02); }
 
 /* Slide 5: Time by Git */
 .kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
@@ -317,26 +334,31 @@ table.trr td b { color: var(--ink); font-weight: 600; }
   display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 
-/* Slide 6: Git History Screenshots */
+/* Slide 6: Git History Videos */
 .git-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .git-card {
   background: var(--card); border: 1px solid var(--line);
-  border-radius: var(--r); overflow: hidden; cursor: zoom-in;
+  border-radius: var(--r); overflow: hidden;
   transition: transform .18s var(--ease), border-color .18s, box-shadow .18s;
 }
 .git-card:hover { transform: translateY(-2px); border-color: var(--teal); box-shadow: var(--sh); }
 .git-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 11px 14px; background: var(--surface); border-bottom: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line);
   font-size: 13px; font-weight: 600;
 }
+.git-head .meta { display: inline-flex; align-items: center; gap: 8px; }
 .git-head span { font: 500 11.5px var(--mono); color: var(--teal-d); }
-.git-img { overflow: hidden; background: #111418; aspect-ratio: 16 / 10; }
-.git-img img {
-  display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left;
-  transition: transform .28s var(--ease);
+.git-expand {
+  border: 1px solid var(--line-strong); background: var(--card); color: var(--mut);
+  border-radius: 6px; padding: 3px 7px; font: 500 11px var(--mono); cursor: pointer;
+  transition: border-color .15s, color .15s;
 }
-.git-card:hover .git-img img { transform: scale(1.03); }
+.git-expand:hover { border-color: var(--teal); color: var(--teal-d); }
+.git-media { overflow: hidden; background: #111418; aspect-ratio: 16 / 10; }
+.git-media video {
+  display: block; width: 100%; height: 100%; object-fit: contain; background: #111418;
+}
 
 /* Slide 7: Bottlenecks */
 .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -388,10 +410,11 @@ table.trr td b { color: var(--ink); font-weight: 600; }
   transition: opacity .22s var(--ease), visibility 0s .22s;
 }
 .lightbox.open { opacity: 1; visibility: visible; transition: opacity .22s var(--ease); }
-.lightbox img {
+.lightbox img, .lightbox video {
   max-width: 94vw; max-height: 88vh; border-radius: 12px;
   box-shadow: 0 24px 64px rgba(0,0,0,.45);
 }
+.lightbox .hidden { display: none; }
 .lb-close {
   position: fixed; top: 18px; right: 24px;
   background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.25);
@@ -403,7 +426,7 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 @media (max-width: 980px) {
   .slide { padding: 20px 20px; }
   .topbar, .bottombar { padding: 0 18px; }
-  .hero-grid, .scope-grid, .cols-3, .cols-2, .git-grid, .final-grid { grid-template-columns: 1fr; }
+  .hero-grid, .scope-grid, .cols-3, .cols-2, .git-grid, .scrum-shots, .final-grid { grid-template-columns: 1fr; }
   .kpi-4 { grid-template-columns: repeat(2, 1fr); }
   .prospects-grid { grid-template-columns: 1fr; }
   .p-card, .p-card.wide { grid-column: span 1; }
@@ -436,35 +459,35 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 
 <header class="topbar">
   <a class="logo" href="#1">On<b>Time</b></a>
-  <div class="crumb" id="crumb">Прототип на GCP</div>
+  <div class="crumb" id="crumb">Рабочий прототип</div>
   <nav class="dots" id="dots" aria-label="Слайды"></nav>
   <div class="counter" id="counter">01 / 09</div>
 </header>
 
 <main id="deck">
 
-<!-- SLIDE 1: Working Prototype on GCP -->
-<section class="slide on" data-title="Прототип на GCP">
+<!-- SLIDE 1: Working Prototype -->
+<section class="slide on" data-title="Рабочий прототип">
   <div class="inner hero-grid">
     <div>
-      <div class="eyebrow">01 · Защита проекта · GCP Production</div>
-      <h1>Рабочий прототип OnTime на GCP</h1>
-      <p class="lead">Платформа онлайн-записи, CRM и маркетплейс услуг. Развёрнуто в продакшене на Google Cloud Platform с HTTPS, автоматическим деплоем и живой базой.</p>
+      <div class="eyebrow">01 · Защита проекта</div>
+      <h1>Рабочий прототип OnTime</h1>
+      <p class="lead">Онлайн-запись, CRM и маркетплейс услуг. Продакшен с HTTPS и автодеплоем.</p>
       <div class="kpi-strip">
-        <div class="kpi"><b>75,4%</b><span>ТЗ реализовано (46/61)</span></div>
-        <div class="kpi"><b>318</b><span>коммитов в 3 репо</span></div>
-        <div class="kpi"><b>125,3 ч</b><span>по истории коммитов</span></div>
+        <div class="kpi"><b>75,4%</b><span>ТЗ (46/61)</span></div>
+        <div class="kpi"><b>318</b><span>коммитов · 3 репо</span></div>
+        <div class="kpi"><b>125,3 ч</b><span>по Git</span></div>
       </div>
       <div class="actions">
         <a class="btn primary" href="https://on-time.by" target="_blank" rel="noopener">Открыть on-time.by ↗</a>
-        <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">План ТЗ (OnTime_Plan) ↗</a>
+        <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">План ТЗ ↗</a>
       </div>
     </div>
     <div class="browser-frame">
       <div class="browser-bar">
         <i></i><i></i><i></i>
         <span>https://on-time.by</span>
-        <span class="live">GCP · LIVE</span>
+        <span class="live">LIVE</span>
       </div>
       <div class="shot-wrap zoomable" tabindex="0" role="button" aria-label="Увеличить скриншот on-time.by" data-src="landing.png">
         <img src="landing.png" alt="Главная страница рабочего прототипа on-time.by">
@@ -478,14 +501,14 @@ table.trr td b { color: var(--ink); font-weight: 600; }
   <div class="inner">
     <div class="head-row">
       <div>
-        <div class="eyebrow">02 · Что взяли из ТЗ v1.3</div>
-        <h2>Реализовано более 75% сценариев ТЗ</h2>
+        <div class="eyebrow">02 · ТЗ v1.3</div>
+        <h2>Покрытие ТЗ — 75,4%</h2>
       </div>
-      <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">Открыть OnTime_Plan.html ↗</a>
+      <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">OnTime_Plan.html ↗</a>
     </div>
     <div class="scope-grid">
       <div class="card">
-        <div class="big-pct"><strong>75,4%</strong><span>46 из 61 варианта использования</span></div>
+        <div class="big-pct"><strong>75,4%</strong><span>46 из 61 сценария</span></div>
         <div class="bar"><i style="width:75.4%"></i></div>
         <div class="rel-list">
           <div class="rel-item">
@@ -533,18 +556,18 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 
       <div class="scope-right">
         <div class="card teal-top">
-          <h3>Что работает в продакшене</h3>
+          <h3>В продакшене</h3>
           <ul class="clean-list">
-            <li><b>Кабинет бизнеса (v1):</b> регистрация с УНП, сеансы, услуги, мастера, ручные и онлайн-записи, заявки на звонок, CRM с тегами/блокировкой/CSV, аналитика.</li>
-            <li><b>Интеграции и сценарии:</b> Google Calendar OAuth, Telegram-бот, SMTP, визуальный редактор сценариев и повтор шагов.</li>
-            <li><b>Клиент и ИИ (v1 + v3):</b> запись на <code>/b/:slug</code>, лист ожидания, текстовый и голосовой ИИ-администратор, каталог, аккаунт клиента и отзывы.</li>
+            <li><b>Кабинет (v1):</b> УНП, услуги, мастера, календарь, CRM, аналитика.</li>
+            <li><b>Интеграции:</b> Google Calendar, Telegram-бот, SMTP, сценарии.</li>
+            <li><b>Клиент и ИИ (v1 + v3):</b> запись на <code>/b/:slug</code>, лист ожидания, ИИ-чат и голос, каталог, отзывы.</li>
           </ul>
         </div>
         <div class="card coral-top">
-          <h3>Что не вошло или сделано частично</h3>
+          <h3>Не вошло / частично</h3>
           <ul class="clean-list coral">
-            <li><b>Не реализованы релизы v2, v4, v5:</b> панель оператора (TOTP, модерация профилей/отзывов, журнал), выставление счетов за тарифы и агентский модуль.</li>
-            <li><b>4 пункта v1 в частичной готовности:</b> биллинг на моке, квоты ИИ без привязки к тарифам, загрузка фото/города каталога и журнал согласий на удаление данных.</li>
+            <li><b>Релизы v2, v4, v5:</b> админка оператора, счета за тарифы, агентский модуль.</li>
+            <li><b>Частично (4 п. v1):</b> биллинг на моке, квоты ИИ, медиа каталога, журнал согласий.</li>
           </ul>
         </div>
       </div>
@@ -558,90 +581,104 @@ table.trr td b { color: var(--ink); font-weight: 600; }
     <div class="head-row">
       <div>
         <div class="eyebrow">03 · Test &amp; Release Readiness</div>
-        <h2>TRR по билдам и релизам</h2>
+        <h2>TRR по билдам</h2>
       </div>
-      <a class="btn teal" href="OnTime_Plan.html" target="_blank" rel="noopener">Детали в OnTime_Plan.html ↗</a>
+      <a class="btn teal" href="OnTime_Plan.html" target="_blank" rel="noopener">OnTime_Plan.html ↗</a>
     </div>
     <div class="trr-wrap">
       <table class="trr">
         <thead>
           <tr>
-            <th>Билд / Релиз</th>
-            <th>Функциональность по ТЗ</th>
+            <th>Билд</th>
+            <th>Функциональность</th>
             <th>Покрытие</th>
-            <th>Проверки и пайплайн (CI/CD)</th>
-            <th>Статус TRR</th>
+            <th>CI/CD и проверки</th>
+            <th>Статус</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><b>Build v1</b><br><span class="mono" style="font-size:12px">Core CRM + AI</span></td>
-            <td>Аккаунт и УНП, записи и календарь, услуги/мастера, Google Calendar, Telegram, SMTP, сценарии, CRM, аналитика, публичная запись, ИИ-чат и голос, C++ планировщик слотов.</td>
+            <td>Кабинет, календарь, CRM, интеграции, ИИ-чат и голос, C++ планировщик.</td>
             <td><b class="mono">39 / 39</b><br><span style="font-size:12px">4 частично</span></td>
-            <td>Backend CI: <code>ruff</code> + <code>pytest</code> на PostgreSQL.<br>Frontend CI: <code>tsc</code> + <code>vite build</code>.</td>
-            <td><span class="pill ok">READY · GCP</span></td>
+            <td><code>ruff</code> + <code>pytest</code> (PG), <code>tsc</code> + <code>vite build</code>.</td>
+            <td><span class="pill ok">READY · PROD</span></td>
           </tr>
           <tr>
             <td><b>Build v3</b><br><span class="mono" style="font-size:12px">Marketplace</span></td>
-            <td>Поиск в каталоге (<code>/catalog</code>), карточка бизнеса, аккаунт клиента (<code>/account</code>), отзывы и ответы владельца, привязка Telegram.</td>
+            <td>Каталог (<code>/catalog</code>), карточка бизнеса, аккаунт (<code>/account</code>), отзывы, Telegram.</td>
             <td><b class="mono">7 / 9</b><br><span style="font-size:12px">без модерации</span></td>
-            <td>Слито в <code>main</code> через PR #33–#35 (frontend) и PR #23–#25 (backend).</td>
+            <td>PR #33–#35 (FE), PR #23–#25 (BE) в <code>main</code>.</td>
             <td><span class="pill teal">READY · 78%</span></td>
           </tr>
           <tr>
-            <td><b>Infra Build</b><br><span class="mono" style="font-size:12px">GCP + Docker</span></td>
-            <td>Docker Compose, Nginx reverse proxy, Let's Encrypt HTTPS (443 + redirect), автодеплой по SSH при merge в <code>main</code>.</td>
+            <td><b>Infra Build</b><br><span class="mono" style="font-size:12px">Docker + Nginx</span></td>
+            <td>Docker Compose, Nginx, Let's Encrypt HTTPS, автодеплой из <code>main</code>.</td>
             <td><b class="mono">100%</b><br><span style="font-size:12px">prod live</span></td>
-            <td>PR-гейт: <code>compose config</code>, тест Nginx с self-signed cert, <code>hadolint</code>, healthcheck после деплоя.</td>
+            <td><code>compose config</code>, Nginx test, <code>hadolint</code>, healthcheck.</td>
             <td><span class="pill ok">DEPLOYED</span></td>
           </tr>
           <tr>
             <td><b>v2 · v4 · v5</b><br><span class="mono" style="font-size:12px">Backlog</span></td>
-            <td>Админка оператора (v2), оплата тарифов счётом (v4), заявки и отчёты агентства (v5).</td>
+            <td>Админка оператора, оплата счётом, модуль агентства.</td>
             <td><b class="mono">0 / 13</b><br><span style="font-size:12px">в плане</span></td>
-            <td>Архитектурно зафиксированы в ТЗ v1.3 и схеме <code>OnTime_Plan.html</code>.</td>
+            <td>Зафиксированы в ТЗ v1.3 и <code>OnTime_Plan.html</code>.</td>
             <td><span class="pill mut">DEFERRED</span></td>
           </tr>
         </tbody>
       </table>
     </div>
     <div class="trr-foot">
-      <p>Статусы проверены по коду <code>ontime-backend</code> и <code>ontime-frontend</code> на 16–17.12.2026.</p>
-      <a class="btn" href="https://on-time.by" target="_blank" rel="noopener">Проверить билд на on-time.by ↗</a>
+      <p>Проверено по коду на 16–17.12.2026.</p>
+      <a class="btn" href="https://on-time.by" target="_blank" rel="noopener">Открыть on-time.by ↗</a>
     </div>
   </div>
 </section>
 
-<!-- SLIDE 4: Team & Resources -->
-<section class="slide" data-title="Команда и ресурсы">
+<!-- SLIDE 4: Team, Scrum & Resources -->
+<section class="slide" data-title="Команда и Scrum">
   <div class="inner">
-    <div class="eyebrow">04 · Организация работы</div>
-    <h2>Как сработала команда и какие ресурсы понадобились</h2>
-    <p class="lead" style="margin-bottom:22px">Разработка велась короткими итерациями с регулярными релизами в общий стенд на GCP.</p>
+    <div class="head-row" style="margin-bottom:16px">
+      <div>
+        <div class="eyebrow">04 · Организация работы</div>
+        <h2>Команда, Scrum и ресурсы</h2>
+      </div>
+      <span class="mono" style="font-size:12px;color:var(--mut)">Нажмите на скриншот для увеличения</span>
+    </div>
     <div class="cols-3">
       <div class="card teal-top">
         <h3>Процесс по Scrum</h3>
         <ul class="clean-list">
-          <li><b>Спринт 1 неделя:</b> планирование и закрытие задач еженедельно на протяжении 14 активных недель.</li>
-          <li><b>Распределение задач:</b> тимлид декомпозировал ТЗ и назначал таски каждому участнику.</li>
-          <li><b>Код-ревью и ветки:</b> работа через <code>dev</code> / feature-ветки и Pull Requests перед попаданием в <code>main</code>.</li>
+          <li><b>Спринт 1 неделя:</b> 14 активных недель в Jira и Weeek.</li>
+          <li><b>Задачи:</b> декомпозиция ТЗ и назначение тимлидом.</li>
+          <li><b>Git-флоу:</b> feature-ветки и PR перед <code>main</code>.</li>
         </ul>
       </div>
       <div class="card">
         <h3>Вклад и масштаб</h3>
-        <div class="stat-line"><span>Участников в репозиториях</span><b>4 чел.</b></div>
-        <div class="stat-line"><span>Период разработки</span><b>10.09 — 17.12</b></div>
-        <div class="stat-line"><span>Frontend (PR / коммиты)</span><b>35 PR · 156</b></div>
-        <div class="stat-line"><span>Backend (PR / коммиты)</span><b>25 PR · 149</b></div>
-        <div class="stat-line"><span>Infrastructure</span><b>3 PR · 13</b></div>
+        <div class="stat-line"><span>Команда</span><b>4 чел.</b></div>
+        <div class="stat-line"><span>Период</span><b>10.09 — 17.12</b></div>
+        <div class="stat-line"><span>Frontend</span><b>35 PR · 156</b></div>
+        <div class="stat-line"><span>Backend</span><b>25 PR · 149</b></div>
+        <div class="stat-line"><span>Infra</span><b>3 PR · 13</b></div>
       </div>
       <div class="card coral-top">
-        <h3>Понадобившиеся ресурсы</h3>
+        <h3>Ресурсы</h3>
         <ul class="clean-list coral">
-          <li><b>Сервер в облаке:</b> средства на запуск и поддержание виртуальной машины в Google Cloud Platform (Docker + PostgreSQL + Nginx).</li>
-          <li><b>Домен и SSL:</b> регистрация и настройка домена <code>on-time.by</code> + сертификаты Let's Encrypt.</li>
-          <li><b>Внешние API:</b> доступ к hosted LLM и Azure Speech для текстового и голосового ИИ-администратора.</li>
+          <li><b>Облачный сервер:</b> VM (Docker + PostgreSQL + Nginx).</li>
+          <li><b>Домен и SSL:</b> <code>on-time.by</code> + Let's Encrypt.</li>
+          <li><b>Внешние API:</b> LLM и Azure Speech для ИИ.</li>
         </ul>
+      </div>
+    </div>
+    <div class="scrum-shots">
+      <div class="scrum-shot zoomable" tabindex="0" role="button" aria-label="Увеличить скриншот Jira Backlog" data-src="shots/scrum-jira.jpg">
+        <div class="git-head">Jira · Backlog и спринты<span>Scrum</span></div>
+        <div class="scrum-shot-img"><img src="shots/scrum-jira.jpg" alt="Jira Backlog и спринты проекта OnTime"></div>
+      </div>
+      <div class="scrum-shot zoomable" tabindex="0" role="button" aria-label="Увеличить скриншот доски Weeek" data-src="shots/scrum-weeek.jpg">
+        <div class="git-head">Weeek · Доска задач<span>Kanban</span></div>
+        <div class="scrum-shot-img"><img src="shots/scrum-weeek.jpg" alt="Доска задач Weeek проекта OnTime"></div>
       </div>
     </div>
   </div>
@@ -650,25 +687,25 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 <!-- SLIDE 5: Development Time from Git -->
 <section class="slide" data-title="Время разработки (Git)">
   <div class="inner">
-    <div class="eyebrow">05 · Трудозатраты по истории коммитов</div>
-    <h2>125,3 часа разработки за 15 недель</h2>
+    <div class="eyebrow">05 · Трудозатраты (Git)</div>
+    <h2>125,3 часа за 15 недель</h2>
     <div class="kpi-4">
-      <div class="kpi"><b>125,3 ч</b><span>суммарно по 3 репо</span></div>
-      <div class="kpi"><b>8,4 ч/нед</b><span>среднее за 15 недель</span></div>
-      <div class="kpi"><b>8,9 ч/нед</b><span>по 14 активным неделям</span></div>
-      <div class="kpi"><b>22,5 ч</b><span>пик (неделя 12.10, 52 коммита)</span></div>
+      <div class="kpi"><b>125,3 ч</b><span>3 репозитория</span></div>
+      <div class="kpi"><b>8,4 ч/нед</b><span>среднее (15 нед.)</span></div>
+      <div class="kpi"><b>8,9 ч/нед</b><span>14 активных нед.</span></div>
+      <div class="kpi"><b>22,5 ч</b><span>пик · 12.10 (52 комм.)</span></div>
     </div>
     <div class="chart-card">
       <div class="chart-bars" id="weekChart" aria-label="График часов разработки по неделям"></div>
       <div class="method-note">
-        <span>Методика (git-hours): группировка коммитов по автору с порогом сессии 2 ч и стартом сессии 45 мин.</span>
+        <span>git-hours: сессия ≤ 2 ч, старт +45 мин.</span>
         <span class="mono">frontend + backend + infrastructure</span>
       </div>
     </div>
   </div>
 </section>
 
-<!-- SLIDE 6: Git History Screenshots -->
+<!-- SLIDE 6: Git History Videos -->
 <section class="slide" data-title="История Git">
   <div class="inner">
     <div class="head-row">
@@ -676,20 +713,50 @@ table.trr td b { color: var(--ink); font-weight: 600; }
         <div class="eyebrow">06 · История разработки</div>
         <h2>Git-история: Frontend, Backend, Infrastructure</h2>
       </div>
-      <span class="mono" style="font-size:12.5px;color:var(--mut)">Нажмите на любой скриншот для увеличения</span>
+      <span class="mono" style="font-size:12.5px;color:var(--mut)">Запуск видео в карточке или на весь экран</span>
     </div>
     <div class="git-grid">
-      <div class="git-card zoomable" tabindex="0" role="button" aria-label="Открыть git-историю frontend" data-src="shots/git-frontend.png">
-        <div class="git-head">ontime-frontend<span>156 commits</span></div>
-        <div class="git-img"><img src="shots/git-frontend.png" alt="История коммитов репозитория ontime-frontend"></div>
+      <div class="git-card">
+        <div class="git-head">
+          ontime-frontend
+          <div class="meta">
+            <span>156 commits</span>
+            <button class="git-expand" type="button" data-video="videos/frontend_git.mp4" aria-label="Открыть видео frontend на весь экран">↗</button>
+          </div>
+        </div>
+        <div class="git-media">
+          <video controls playsinline preload="metadata" poster="shots/git-frontend.png">
+            <source src="videos/frontend_git.mp4" type="video/mp4">
+          </video>
+        </div>
       </div>
-      <div class="git-card zoomable" tabindex="0" role="button" aria-label="Открыть git-историю backend" data-src="shots/git-backend.png">
-        <div class="git-head">ontime-backend<span>149 commits</span></div>
-        <div class="git-img"><img src="shots/git-backend.png" alt="История коммитов репозитория ontime-backend"></div>
+      <div class="git-card">
+        <div class="git-head">
+          ontime-backend
+          <div class="meta">
+            <span>149 commits</span>
+            <button class="git-expand" type="button" data-video="videos/backend_git.mp4" aria-label="Открыть видео backend на весь экран">↗</button>
+          </div>
+        </div>
+        <div class="git-media">
+          <video controls playsinline preload="metadata" poster="shots/git-backend.png">
+            <source src="videos/backend_git.mp4" type="video/mp4">
+          </video>
+        </div>
       </div>
-      <div class="git-card zoomable" tabindex="0" role="button" aria-label="Открыть git-историю infrastructure" data-src="shots/git-infrastructure.png">
-        <div class="git-head">ontime-infrastructure<span>13 commits</span></div>
-        <div class="git-img"><img src="shots/git-infrastructure.png" alt="История коммитов репозитория ontime-infrastructure"></div>
+      <div class="git-card">
+        <div class="git-head">
+          ontime-infrastructure
+          <div class="meta">
+            <span>13 commits</span>
+            <button class="git-expand" type="button" data-video="videos/infra_git.mp4" aria-label="Открыть видео infrastructure на весь экран">↗</button>
+          </div>
+        </div>
+        <div class="git-media">
+          <video controls playsinline preload="metadata" poster="shots/git-infrastructure.png">
+            <source src="videos/infra_git.mp4" type="video/mp4">
+          </video>
+        </div>
       </div>
     </div>
   </div>
@@ -699,28 +766,28 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 <section class="slide" data-title="Узкие места">
   <div class="inner">
     <div class="eyebrow coral">07 · Узкие места</div>
-    <h2>Где возникли главные сложности</h2>
+    <h2>Главные сложности</h2>
     <div class="cols-2" style="margin-top:18px">
       <div class="card coral-top">
-        <h3>Рынок и выход на аудиторию</h3>
+        <h3>Рынок</h3>
         <div class="bn-item">
           <b>Перенасыщенный рынок CRM</b>
-          <p>У малого бизнеса уже есть привычные инструменты записи. Переход требует миграции базы клиентов и переобучения администраторов.</p>
+          <p>Высокий порог перехода: миграция базы и переобучение персонала.</p>
         </div>
         <div class="bn-item">
-          <b>Сложность модели CRM + Marketplace</b>
-          <p>Двусторонний продукт тяжелее запускать: бизнесу нужен поток клиентов из каталога, а клиентам — достаточное число салонов в каталоге.</p>
+          <b>Двусторонний запуск</b>
+          <p>Бизнесу нужен трафик из каталога, клиентам — выбор салонов.</p>
         </div>
       </div>
       <div class="card teal-top">
-        <h3>Процесс разработки</h3>
+        <h3>Разработка</h3>
         <div class="bn-item">
-          <b>Сильная привязка к конкретным участникам</b>
-          <p>Высокая концентрация ключевых коммитов и архитектурного контекста в одних руках замедляет параллельную работу над фичами.</p>
+          <b>Привязка к участникам</b>
+          <p>Концентрация ключевого контекста тормозит параллельную работу.</p>
         </div>
         <div class="bn-item">
-          <b>Разделение обязанностей появилось не сразу</b>
-          <p>На старте не было жёстких границ ролей — чёткое разделение на frontend, backend и инфраструктуру сформировалось уже в процессе спринтов.</p>
+          <b>Размытые роли на старте</b>
+          <p>Границы FE / BE / Infra оформились уже в ходе спринтов.</p>
         </div>
       </div>
     </div>
@@ -730,33 +797,33 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 <!-- SLIDE 8: Prospects (30 sec) -->
 <section class="slide" data-title="Перспективы">
   <div class="inner">
-    <div class="eyebrow">08 · Перспективы развития · 30 сек</div>
-    <h2>5 точек роста продукта после MVP</h2>
+    <div class="eyebrow">08 · Перспективы · 30 сек</div>
+    <h2>5 точек роста после MVP</h2>
     <div class="prospects-grid" style="margin-top:18px">
       <div class="card p-card card-hover">
         <span class="p-num">01 · КОНТЕНТ</span>
         <h3>Короткие видео (Reels / Shorts)</h3>
-        <p>Публикация коротких видеоработ в формате TikTok, Instagram Reels и YouTube Shorts прямо в карточках мастеров и каталоге.</p>
+        <p>Видеоработы мастеров прямо в карточках и каталоге.</p>
       </div>
       <div class="card p-card card-hover">
         <span class="p-num">02 · МАСТЕРА</span>
         <h3>Telegram-бот для мастеров</h3>
-        <p>Без отдельного логина в CRM: мгновенные уведомления «к тебе записались / отменили» и команда <code>/today</code> со своим расписанием.</p>
+        <p>Уведомления о записях и <code>/today</code> без входа в CRM.</p>
       </div>
       <div class="card p-card card-hover">
         <span class="p-num">03 · МЕССЕНДЖЕРЫ</span>
-        <h3>ИИ-администратор в Telegram и IG</h3>
-        <p>Вывод ИИ с веб-страницы в Telegram-бот бизнеса и Instagram Direct — туда, где клиенты уже спрашивают «есть окошко на завтра после 18?».</p>
+        <h3>ИИ в Telegram и Instagram</h3>
+        <p>Запись через ИИ-администратора прямо в привычных чатах.</p>
       </div>
       <div class="card p-card wide card-hover teal-top">
-        <span class="p-num">04 · ВЫРУЧКА БИЗНЕСА</span>
-        <h3>Повторная запись в 1 клик, абонементы и сертификаты</h3>
-        <p>Прямой рост LTV и повторных визитов для барбершопов, массажа, фитнеса и маникюра без лишних шагов при бронировании.</p>
+        <span class="p-num">04 · ВЫРУЧКА</span>
+        <h3>Повторная запись, абонементы, сертификаты</h3>
+        <p>Рост LTV и повторных визитов в 1 клик.</p>
       </div>
       <div class="card p-card wide card-hover coral-top">
-        <span class="p-num">05 · УТИЛИЗАЦИЯ СЛОТОВ</span>
-        <h3>«Горящие окна» — динамические скидки</h3>
-        <p>Если запись отменилась менее чем за 6 часов и лист ожидания пуст — сценарий автоматически предлагает клиентам скидку 10–15% на этот слот.</p>
+        <span class="p-num">05 · УТИЛИЗАЦИЯ</span>
+        <h3>«Горящие окна»</h3>
+        <p>Автоскидка 10–15% на отменённые слоты менее чем за 6 ч.</p>
       </div>
     </div>
   </div>
@@ -766,13 +833,13 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 <section class="slide" data-title="Live Demo">
   <div class="inner final-grid">
     <div>
-      <div class="eyebrow">09 · Демонстрация и вопросы</div>
-      <h1>Живой прототип готов к проверке</h1>
+      <div class="eyebrow">09 · Демо и вопросы</div>
+      <h1>Прототип готов к проверке</h1>
       <a class="big-url" href="https://on-time.by" target="_blank" rel="noopener">on-time.by ↗</a>
-      <p class="lead" style="margin-bottom:24px">Отсканируйте QR-код с телефона или откройте ссылку. Для детального разбора требований и статусов доступна интерактивная карта ТЗ.</p>
+      <p class="lead" style="margin-bottom:24px">Отсканируйте QR-код или откройте ссылку.</p>
       <div class="actions">
         <a class="btn primary" href="https://on-time.by" target="_blank" rel="noopener">Перейти к прототипу ↗</a>
-        <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">Открыть OnTime_Plan.html ↗</a>
+        <a class="btn" href="OnTime_Plan.html" target="_blank" rel="noopener">OnTime_Plan.html ↗</a>
       </div>
     </div>
     <a class="qr-box" href="https://on-time.by" target="_blank" rel="noopener" aria-label="QR-код: on-time.by">
@@ -793,9 +860,10 @@ table.trr td b { color: var(--ink); font-weight: 600; }
 </footer>
 <div class="progress" id="progress"></div>
 
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Увеличенный скриншот">
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр медиа">
   <button class="lb-close" id="lbClose" type="button">Закрыть (Esc)</button>
-  <img id="lbImg" src="" alt="">
+  <img id="lbImg" src="" alt="" class="hidden">
+  <video id="lbVideo" controls playsinline class="hidden"></video>
 </div>
 
 <script>
@@ -820,6 +888,7 @@ slides.forEach((s, i) => {
 const dots = [...dotsEl.querySelectorAll('.dot')];
 
 function go(n, pushHash = true) {
+  document.querySelectorAll('.slide video').forEach(v => v.pause());
   idx = Math.max(0, Math.min(slides.length - 1, n));
   slides.forEach((s, i) => {
     s.classList.toggle('on', i === idx);
@@ -859,21 +928,41 @@ WEEKS.forEach(([label, h]) => {
   chart.appendChild(col);
 });
 
-/* Lightbox for screenshots */
+/* Lightbox for screenshots & videos */
 const lb = document.getElementById('lightbox');
 const lbImg = document.getElementById('lbImg');
+const lbVideo = document.getElementById('lbVideo');
 function openLb(src, alt) {
+  lbVideo.pause();
+  lbVideo.removeAttribute('src');
+  lbVideo.classList.add('hidden');
   lbImg.src = src;
   lbImg.alt = alt || '';
+  lbImg.classList.remove('hidden');
   lb.classList.add('open');
 }
-function closeLb() { lb.classList.remove('open'); }
+function openVideoLb(src) {
+  document.querySelectorAll('.slide video').forEach(v => v.pause());
+  lbImg.classList.add('hidden');
+  lbVideo.src = src;
+  lbVideo.classList.remove('hidden');
+  lb.classList.add('open');
+  lbVideo.play().catch(() => {});
+}
+function closeLb() {
+  lb.classList.remove('open');
+  lbVideo.pause();
+  lbVideo.removeAttribute('src');
+}
 document.querySelectorAll('.zoomable').forEach(el => {
   const trigger = () => openLb(el.dataset.src, el.querySelector('img')?.alt);
   el.addEventListener('click', trigger);
   el.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trigger(); }
   });
+});
+document.querySelectorAll('.git-expand').forEach(btn => {
+  btn.addEventListener('click', () => openVideoLb(btn.dataset.video));
 });
 document.getElementById('lbClose').addEventListener('click', closeLb);
 lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
@@ -884,7 +973,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') closeLb();
     return;
   }
-  if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.target.closest('a,button'))) {
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || (e.key === ' ' && !e.target.closest('a,button,video'))) {
     e.preventDefault(); go(idx + 1);
   } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
     e.preventDefault(); go(idx - 1);
